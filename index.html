@@ -681,6 +681,28 @@
     .eta-row.timeline.first .tl-line { top: 50%; }
     .eta-row.timeline.last .tl-line { bottom: 50%; }
 
+    .eta-row.timeline.nearest {
+      background: #f0f9ff;
+    }
+
+    .eta-row.timeline.nearest .tl-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.22);
+    }
+
+    .nearest-pill {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .dir-tag {
       display: inline-flex;
       align-items: center;
@@ -2110,8 +2132,23 @@
             bar.appendChild(makeEl("div", "stop-dist", isNlb ? `${normalized.length}站` : `${sec.label} · ${normalized.length}站`));
             blk.appendChild(bar);
 
+            let nearestSeq = null;
+            if (state.hasGps) {
+              let bestDist = Infinity;
+              for (const it of enriched) {
+                if (it.dist !== null && it.dist < bestDist) {
+                  bestDist = it.dist;
+                  nearestSeq = it.seq;
+                }
+              }
+            }
+
             enriched.forEach((item, idx) => {
-              const cls = "eta-row timeline" + (idx === 0 ? " first" : "") + (idx === enriched.length - 1 ? " last" : "");
+              const isNearest = state.hasGps && nearestSeq !== null && item.seq === nearestSeq;
+              const cls = "eta-row timeline"
+                + (idx === 0 ? " first" : "")
+                + (idx === enriched.length - 1 ? " last" : "")
+                + (isNearest ? " nearest" : "");
               const row = makeEl("div", cls);
 
               const node = makeEl("div", "tl-node");
@@ -2122,6 +2159,9 @@
               const valid = sortValidEtas(item.etas);
               const mid = makeEl("div", "eta-mid");
               mid.appendChild(makeEl("div", "eta-dest", item.info.name_tc || item.info.name_en || `第 ${item.seq} 站`));
+              if (isNearest) {
+                mid.appendChild(makeEl("span", "nearest-pill", "最近"));
+              }
               if (state.hasGps && item.dist !== null) {
                 mid.appendChild(makeEl("span", "eta-note", formatDist(item.dist)));
               }
@@ -2311,12 +2351,22 @@
                 fetchNearbyBuses();
               }
             },
-            () => {
+            err => {
               btn.disabled = false;
               const isLocal = location.protocol === "file:" || location.protocol === "content:";
-              showToast(isLocal ? "本機檔案無法使用 GPS，請用 HTTPS 開啟或直接搜尋路線" : "未能取得定位權限");
+              if (isLocal) {
+                showToast("本機檔案無法使用 GPS，請用 HTTPS 開啟或直接搜尋路線");
+              } else if (err && err.code === 1) {
+                showToast("定位權限被拒絕（請檢查瀏覽器／系統位置設定）");
+              } else if (err && err.code === 2) {
+                showToast("裝置暫時無法取得位置（請確認 Wi-Fi／定位服務已開）");
+              } else if (err && err.code === 3) {
+                showToast("定位逾時，請再試一次");
+              } else {
+                showToast("定位失敗：" + (err && err.message ? err.message : "未知錯誤"));
+              }
             },
-            { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+            { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
           );
         });
       }
