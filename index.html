@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-HK">
+<html lang="zh-Hant-HK" data-theme="auto">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://data.weather.gov.hk https://data.etabus.gov.hk https://rt.data.gov.hk https://static.data.gov.hk https://www.aqhi.gov.hk; base-uri 'none'; form-action 'none';">
+  <meta name="referrer" content="no-referrer">
   <title>香港即時資訊</title>
-  <meta name="theme-color" content="#f4f6fa">
+  <meta name="theme-color" content="#f4f6fa" id="meta-theme-color">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="香港即時資訊">
@@ -13,25 +15,128 @@
   <link rel="apple-touch-icon" href="./icon-192.png">
   <style>
     :root {
+      color-scheme: light;
       --bg: #f4f6fa;
+      --bg-grad-1: rgba(219, 234, 254, 0.85);
+      --bg-grad-2: rgba(245, 239, 230, 0.8);
       --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-head: rgba(255, 255, 255, 0.78);
       --surface-subtle: #f8fafc;
-      --line: rgba(15, 23, 42, 0.075);
-      --line-strong: rgba(15, 23, 42, 0.13);
+      --surface-nearest: #f0f9ff;
+      --line: rgba(15, 23, 42, 0.085);
+      --line-strong: rgba(15, 23, 42, 0.16);
       --fg: #0f172a;
-      --fg-2: #475569;
-      --fg-3: #94a3b8;
+      --fg-2: #334155;
+      --fg-3: #64748b;
       --accent: #0284c7;
-      --ok: #059669;
-      --warn: #d97706;
-      --danger: #dc2626;
+      --accent-soft: #e0f2fe;
+      --accent-fg: #0369a1;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
       --kmb: #dc2626;
+      --kmb-soft: #fee2e2;
+      --kmb-soft-fg: #991b1b;
       --ctb-bg: #facc15;
       --ctb-fg: #1e293b;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.035), 0 10px 30px rgba(15, 23, 42, 0.05);
+      --ctb-soft: #fef9c3;
+      --ctb-soft-fg: #854d0e;
+      --nlb: #15803d;
+      --nlb-soft: #dcfce7;
+      --nlb-soft-fg: #166534;
+      --seg-bg: rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px rgba(15, 23, 42, 0.055);
+      --tl-line: #cbd5e1;
+      --skel-a: #e2e8f0;
+      --skel-b: #f1f5f9;
       --radius: 20px;
       --radius-sm: 11px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang HK", "Noto Sans TC", "Segoe UI", sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        color-scheme: dark;
+        --bg: #0b1120;
+        --bg-grad-1: rgba(30, 58, 138, 0.32);
+        --bg-grad-2: rgba(15, 118, 110, 0.16);
+        --surface: rgba(15, 23, 42, 0.84);
+        --surface-solid: #111827;
+        --surface-head: rgba(17, 24, 39, 0.9);
+        --surface-subtle: #182234;
+        --surface-nearest: rgba(14, 116, 144, 0.18);
+        --line: rgba(148, 163, 184, 0.15);
+        --line-strong: rgba(148, 163, 184, 0.28);
+        --fg: #f8fafc;
+        --fg-2: #cbd5e1;
+        --fg-3: #94a3b8;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.16);
+        --accent-fg: #7dd3fc;
+        --ok: #34d399;
+        --ok-soft: rgba(16, 185, 129, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(245, 158, 11, 0.16);
+        --danger: #f87171;
+        --kmb: #ef4444;
+        --kmb-soft: rgba(239, 68, 68, 0.2);
+        --kmb-soft-fg: #fca5a5;
+        --ctb-bg: #facc15;
+        --ctb-fg: #0f172a;
+        --ctb-soft: rgba(250, 204, 21, 0.2);
+        --ctb-soft-fg: #fde047;
+        --nlb: #22c55e;
+        --nlb-soft: rgba(34, 197, 94, 0.2);
+        --nlb-soft-fg: #86efac;
+        --seg-bg: rgba(148, 163, 184, 0.14);
+        --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.4);
+        --tl-line: rgba(148, 163, 184, 0.28);
+        --skel-a: #1e293b;
+        --skel-b: #293548;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --bg-grad-1: rgba(30, 58, 138, 0.32);
+      --bg-grad-2: rgba(15, 118, 110, 0.16);
+      --surface: rgba(15, 23, 42, 0.84);
+      --surface-solid: #111827;
+      --surface-head: rgba(17, 24, 39, 0.9);
+      --surface-subtle: #182234;
+      --surface-nearest: rgba(14, 116, 144, 0.18);
+      --line: rgba(148, 163, 184, 0.15);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --fg: #f8fafc;
+      --fg-2: #cbd5e1;
+      --fg-3: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-fg: #7dd3fc;
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f87171;
+      --kmb: #ef4444;
+      --kmb-soft: rgba(239, 68, 68, 0.2);
+      --kmb-soft-fg: #fca5a5;
+      --ctb-bg: #facc15;
+      --ctb-fg: #0f172a;
+      --ctb-soft: rgba(250, 204, 21, 0.2);
+      --ctb-soft-fg: #fde047;
+      --nlb: #22c55e;
+      --nlb-soft: rgba(34, 197, 94, 0.2);
+      --nlb-soft-fg: #86efac;
+      --seg-bg: rgba(148, 163, 184, 0.14);
+      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.4);
+      --tl-line: rgba(148, 163, 184, 0.28);
+      --skel-a: #1e293b;
+      --skel-b: #293548;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -43,8 +148,8 @@
       min-height: 100%;
       font-family: var(--font);
       background:
-        radial-gradient(1200px 600px at 10% -10%, #e6f0fb 0%, rgba(230, 240, 251, 0) 60%),
-        radial-gradient(1000px 550px at 95% 0%, #f5efe6 0%, rgba(245, 239, 230, 0) 58%),
+        radial-gradient(1200px 600px at 10% -10%, var(--bg-grad-1) 0%, transparent 60%),
+        radial-gradient(1000px 550px at 95% 0%, var(--bg-grad-2) 0%, transparent 58%),
         var(--bg);
       background-attachment: fixed;
       color: var(--fg);
@@ -53,18 +158,9 @@
       overflow-x: hidden;
     }
 
-    body.phase-night {
-      background:
-        radial-gradient(1100px 600px at 15% -10%, #e4eaf4 0%, rgba(228, 234, 244, 0) 60%),
-        radial-gradient(900px 500px at 90% 10%, #eceff6 0%, rgba(236, 239, 246, 0) 58%),
-        #f2f5f9;
-    }
-
-    body.phase-dusk {
-      background:
-        radial-gradient(1100px 600px at 10% -10%, #fcefe3 0%, rgba(252, 239, 227, 0) 60%),
-        radial-gradient(900px 500px at 90% 0%, #e8eff9 0%, rgba(232, 239, 249, 0) 58%),
-        #f5f6fa;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     .shell {
@@ -73,7 +169,6 @@
       padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
-    /* Ultra-clean single-line top bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -91,44 +186,176 @@
       min-width: 0;
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--ok);
       flex-shrink: 0;
     }
 
     .live-dot.warn { background: var(--warn); }
-    .live-dot.pulse { animation: pulse 2.4s ease-in-out infinite; }
+    .live-dot.pulse { animation: pulse-ring 2.4s ease-out infinite; }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+      70% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+    }
+
+    .station-picker {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px 4px 2px;
+      border-radius: 8px;
+      max-width: 230px;
+      transition: background 0.15s ease;
+    }
+
+    .station-picker:hover {
+      background: var(--seg-bg);
+    }
+
+    .station-picker:focus-within {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .station-label {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-chev {
+      width: 14px;
+      height: 14px;
+      color: var(--fg-3);
+      flex-shrink: 0;
     }
 
     .station-inline {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--fg);
-      font-family: inherit;
-      font-size: 0.98rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      padding: 4px 20px 4px 0;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
       cursor: pointer;
-      outline: none;
-      max-width: 220px;
-      text-overflow: ellipsis;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right center;
+      font-family: inherit;
+      font-size: 1rem;
     }
 
     .station-inline option {
-      background: #ffffff;
+      background: var(--surface-solid);
       color: var(--fg);
+    }
+
+    .stat-v.muted {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--fg-3);
+    }
+
+    .no-eta-banner {
+      padding: 7px 16px;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--fg-3);
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--line);
+    }
+
+    .dir-tabs {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dir-tabs::-webkit-scrollbar { display: none; }
+
+    .dir-tab {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--fg-2);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .dir-tab:hover {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+
+    .dir-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .dir-tab.special {
+      opacity: 0.85;
+    }
+
+    .sched-badge {
+      font-size: 0.65rem;
+      font-weight: 650;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--seg-bg);
+      color: var(--fg-2);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .special-toggle-bar {
+      grid-column: 1 / -1;
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--fg-3);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .special-toggle-bar:hover {
+      background: var(--accent-soft);
+      color: var(--accent-fg);
     }
 
     .circle-btn {
@@ -137,54 +364,43 @@
       height: 34px;
       border-radius: 50%;
       border: 1px solid var(--line-strong);
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--surface-solid);
       color: var(--fg-2);
       display: inline-grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
     }
 
     .circle-btn:hover {
-      background: #ffffff;
       color: var(--fg);
-      border-color: rgba(15, 23, 42, 0.22);
+      border-color: var(--accent);
     }
 
     .circle-btn:active { transform: scale(0.94); }
-
-    .circle-btn svg {
-      width: 15px;
-      height: 15px;
-    }
+    .circle-btn svg { width: 15px; height: 15px; }
 
     .circle-btn.sm {
       width: 30px;
       height: 30px;
       box-shadow: none;
     }
-
-    .circle-btn.sm svg {
-      width: 14px;
-      height: 14px;
-    }
+    .circle-btn.sm svg { width: 14px; height: 14px; }
 
     .circle-btn.fav-on {
-      color: #b45309;
-      border-color: rgba(217, 119, 6, 0.35);
-      background: #fffbeb;
+      color: var(--warn);
+      border-color: var(--warn);
+      background: var(--warn-soft);
     }
 
-    /* Main responsive layout */
     .layout {
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
     }
 
-    /* Hero card */
     .hero {
       background: var(--surface);
       backdrop-filter: blur(20px);
@@ -268,22 +484,31 @@
       padding-top: 14px;
       border-top: 1px solid var(--line);
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 8px;
     }
 
     .stat-item { min-width: 0; }
 
     .stat-k {
-      font-size: 0.69rem;
-      font-weight: 500;
+      font-size: 0.7rem;
+      font-weight: 600;
       color: var(--fg-3);
       margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-subtag {
+      font-size: 0.62rem;
+      font-weight: 500;
+      opacity: 0.85;
     }
 
     .stat-v {
-      font-size: 0.95rem;
-      font-weight: 650;
+      font-size: 0.96rem;
+      font-weight: 700;
       color: var(--fg);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -291,7 +516,12 @@
 
     .stat-v.hum { color: var(--accent); }
 
-    /* Compact warning strip */
+    .aqhi-low { color: var(--ok) !important; }
+    .aqhi-mod { color: var(--warn) !important; }
+    .aqhi-high { color: #ea580c !important; }
+    .aqhi-vhigh { color: var(--danger) !important; }
+
+    /* Warning pills with visible text + expandable detail */
     .warn-strip {
       margin-top: 13px;
       display: flex;
@@ -300,47 +530,89 @@
       gap: 7px;
     }
 
-    .warn-badge {
+    .warn-pill {
       appearance: none;
-      border: none;
-      background: transparent;
-      padding: 0;
-      width: 34px;
-      height: 34px;
-      border-radius: 7px;
-      cursor: pointer;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 650;
+      padding: 4px 12px 4px 4px;
+      border-radius: 12px;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-touch-callout: none;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, transform 0.14s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .warn-badge:hover {
-      transform: translateY(-1px) scale(1.04);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+    .warn-pill:hover {
+      border-color: var(--accent);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
     }
 
-    .warn-badge:active { transform: scale(0.95); }
+    .warn-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+    }
 
-    .warn-badge img {
-      width: 34px;
-      height: 34px;
+    .warn-pill img {
+      width: 28px;
+      height: 28px;
       border-radius: 7px;
       display: block;
+      flex-shrink: 0;
       pointer-events: none;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
     }
 
     .warn-clear {
       font-size: 0.76rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--ok);
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .warn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .warn-detail {
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-strong);
+      font-size: 0.77rem;
+      line-height: 1.5;
+      color: var(--fg-2);
+    }
+
+    .warn-detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--fg);
+      margin-bottom: 4px;
+    }
+
+    .warn-detail-time {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--fg-3);
+      white-space: nowrap;
     }
 
     .warn-row {
@@ -352,29 +624,27 @@
       font-size: 0.77rem;
       font-weight: 500;
       line-height: 1.35;
-      background: #f8fafc;
+      background: var(--surface-subtle);
       border: 1px solid var(--line);
       color: var(--fg-2);
     }
 
-    .warn-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .warn-text { min-width: 0; flex: 1; }
-
     .hero-foot {
       margin-top: 13px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.7rem;
+      gap: 8px;
+      font-size: 0.72rem;
       color: var(--fg-3);
       font-weight: 500;
+    }
+
+    .hero-foot .stale {
+      color: var(--warn);
+      font-weight: 600;
     }
 
     /* Bus section */
@@ -391,7 +661,7 @@
     .bus-head {
       padding: 14px 16px 12px;
       border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.72);
+      background: var(--surface-head);
     }
 
     .bus-title-row {
@@ -418,7 +688,7 @@
     }
 
     .section-title {
-      font-size: 0.94rem;
+      font-size: 0.96rem;
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--fg);
@@ -426,7 +696,7 @@
     }
 
     .bus-meta {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       font-weight: 500;
       color: var(--fg-3);
       white-space: nowrap;
@@ -434,13 +704,12 @@
       text-overflow: ellipsis;
     }
 
-    /* Sleek iOS-style segmented radius control */
     .seg-group {
       display: inline-flex;
       align-items: center;
       padding: 2px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.055);
+      background: var(--seg-bg);
       flex-shrink: 0;
     }
 
@@ -450,9 +719,9 @@
       background: transparent;
       color: var(--fg-2);
       font-family: inherit;
-      font-size: 0.69rem;
+      font-size: 0.71rem;
       font-weight: 600;
-      height: 23px;
+      height: 24px;
       padding: 0 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -463,12 +732,11 @@
     .seg-btn:hover { color: var(--fg); }
 
     .seg-btn.active {
-      background: #ffffff;
+      background: var(--surface-solid);
       color: var(--fg);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
     }
 
-    /* Favorites strip — hidden when empty */
     .preset-strip {
       display: flex;
       align-items: center;
@@ -479,14 +747,13 @@
       margin-top: 9px;
     }
 
-    .preset-strip[hidden] { display: none; }
     .preset-strip::-webkit-scrollbar { display: none; }
 
     .fav-chip {
       appearance: none;
-      border: 1px solid rgba(217, 119, 6, 0.25);
-      background: #fffbeb;
-      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      background: var(--warn-soft);
+      color: var(--warn);
       font-family: inherit;
       font-size: 0.72rem;
       font-weight: 700;
@@ -499,7 +766,7 @@
       transition: all 0.15s ease;
     }
 
-    .fav-chip:hover { background: #fef3c7; }
+    .fav-chip:hover { filter: brightness(0.96); }
     .fav-chip.active {
       background: #d97706;
       border-color: #d97706;
@@ -533,13 +800,13 @@
     .search-input {
       width: 100%;
       height: 36px;
-      padding: 0 12px 0 33px;
+      padding: 0 32px 0 33px;
       border: 1px solid var(--line-strong);
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--surface-subtle);
       color: var(--fg);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       outline: none;
       -webkit-appearance: none;
       transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
@@ -547,10 +814,34 @@
 
     .search-input::placeholder { color: var(--fg-3); }
     .search-input:focus {
-      background: #ffffff;
+      background: var(--surface-solid);
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
     }
+
+    .search-input::-webkit-search-cancel-button { display: none; }
+
+    .search-clear {
+      appearance: none;
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: var(--seg-bg);
+      color: var(--fg-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .search-clear:hover { color: var(--fg); }
 
     .gps-btn {
       appearance: none;
@@ -558,7 +849,7 @@
       height: 36px;
       border-radius: 10px;
       border: 1px solid var(--line-strong);
-      background: #ffffff;
+      background: var(--surface-solid);
       color: var(--fg-2);
       display: grid;
       place-items: center;
@@ -569,8 +860,8 @@
 
     .gps-btn:hover:not(:disabled) {
       color: var(--accent);
-      border-color: rgba(2, 132, 199, 0.35);
-      background: #f0f9ff;
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .gps-btn:disabled {
@@ -580,11 +871,6 @@
 
     .gps-btn svg { width: 16px; height: 16px; }
 
-    .aqhi-low { color: #059669 !important; }
-    .aqhi-mod { color: #d97706 !important; }
-    .aqhi-high { color: #ea580c !important; }
-    .aqhi-vhigh { color: #dc2626 !important; }
-
     /* Stops & ETAs */
     .stops-wrap {
       display: flex;
@@ -593,6 +879,7 @@
 
     .stop-block {
       border-bottom: 1px solid var(--line);
+      background: var(--surface-solid);
     }
 
     .stop-block:last-child { border-bottom: none; }
@@ -603,8 +890,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 9px 16px;
-      background: #f8fafc;
-      font-size: 0.78rem;
+      background: var(--surface-subtle);
+      font-size: 0.79rem;
     }
 
     .stop-name {
@@ -620,18 +907,18 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       font-weight: 600;
-      font-size: 0.71rem;
+      font-size: 0.72rem;
       flex-shrink: 0;
     }
 
     .eta-row {
       display: grid;
-      grid-template-columns: 56px minmax(0, 1fr) auto;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
       align-items: center;
       gap: 11px;
       padding: 10px 16px;
-      border-top: 1px solid rgba(15, 23, 42, 0.05);
-      background: #ffffff;
+      border-top: 1px solid var(--line);
+      background: var(--surface-solid);
     }
 
     .eta-row.timeline {
@@ -653,7 +940,7 @@
       height: 7px;
       border-radius: 50%;
       background: var(--kmb);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.13);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
       position: relative;
       z-index: 1;
     }
@@ -665,7 +952,7 @@
 
     .tl-dot.nlb {
       background: #16a34a;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
     }
 
     .tl-line {
@@ -673,7 +960,7 @@
       width: 1.5px;
       top: -11px;
       bottom: -11px;
-      background: #e2e8f0;
+      background: var(--tl-line);
       left: 50%;
       transform: translateX(-50%);
     }
@@ -682,22 +969,22 @@
     .eta-row.timeline.last .tl-line { bottom: 50%; }
 
     .eta-row.timeline.nearest {
-      background: #f0f9ff;
+      background: var(--surface-nearest);
     }
 
     .eta-row.timeline.nearest .tl-dot {
       width: 9px;
       height: 9px;
       background: var(--accent);
-      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.22);
+      box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.24);
     }
 
     .nearest-pill {
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-weight: 700;
-      color: #0369a1;
-      background: #e0f2fe;
-      padding: 1px 5px;
+      color: var(--accent-fg);
+      background: var(--accent-soft);
+      padding: 1px 6px;
       border-radius: 4px;
       white-space: nowrap;
       flex-shrink: 0;
@@ -733,28 +1020,28 @@
     }
 
     .dir-route-mini.nlb {
-      background: #15803d;
+      background: var(--nlb);
       color: #ffffff;
     }
 
     .op-tag {
-      font-size: 0.64rem;
+      font-size: 0.66rem;
       font-weight: 700;
       padding: 1px 5px;
       border-radius: 4px;
-      background: #fee2e2;
-      color: #991b1b;
+      background: var(--kmb-soft);
+      color: var(--kmb-soft-fg);
       flex-shrink: 0;
     }
 
     .op-tag.ctb {
-      background: #fef9c3;
-      color: #854d0e;
+      background: var(--ctb-soft);
+      color: var(--ctb-soft-fg);
     }
 
     .op-tag.nlb {
-      background: #dcfce7;
-      color: #166534;
+      background: var(--nlb-soft);
+      color: var(--nlb-soft-fg);
     }
 
     .dir-dest-text {
@@ -773,8 +1060,8 @@
       font-size: 0.81rem;
       font-weight: 800;
       letter-spacing: -0.01em;
-      height: 25px;
-      padding: 0 6px;
+      height: 26px;
+      padding: 0 7px;
       border-radius: 7px;
       background: var(--kmb);
       color: #fff;
@@ -785,7 +1072,7 @@
 
     .route-pill:hover {
       transform: translateY(-1px);
-      filter: brightness(1.07);
+      filter: brightness(1.08);
     }
 
     .route-pill:active { transform: scale(0.95); }
@@ -795,6 +1082,7 @@
       display: flex;
       align-items: baseline;
       gap: 6px;
+      flex-wrap: nowrap;
     }
 
     .eta-dest {
@@ -807,7 +1095,7 @@
     }
 
     .eta-note {
-      font-size: 0.67rem;
+      font-size: 0.69rem;
       font-weight: 500;
       color: var(--fg-3);
       white-space: nowrap;
@@ -832,7 +1120,7 @@
     .eta-main.sched { color: var(--fg-2); }
 
     .eta-next {
-      font-size: 0.72rem;
+      font-size: 0.73rem;
       color: var(--fg-3);
       font-weight: 500;
     }
@@ -841,33 +1129,68 @@
       appearance: none;
       width: 100%;
       border: none;
-      border-top: 1px solid rgba(15, 23, 42, 0.055);
-      background: #f8fafc;
-      color: var(--accent);
+      border-top: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--accent-fg);
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 10px 16px;
       cursor: pointer;
       transition: background 0.15s ease;
     }
 
-    .expand-btn:hover { background: #f0f9ff; }
+    .expand-btn:hover { background: var(--accent-soft); }
+
+    /* Skeleton loading */
+    .skeleton-block {
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-solid);
+    }
+
+    .skeleton-bar {
+      padding: 11px 16px;
+      background: var(--surface-subtle);
+    }
+
+    .skeleton-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .skel {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--skel-a) 25%, var(--skel-b) 50%, var(--skel-a) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.25s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
     .empty {
       padding: 28px 18px;
       text-align: center;
-      font-size: 0.81rem;
+      font-size: 0.82rem;
       color: var(--fg-2);
-      line-height: 1.5;
+      line-height: 1.55;
+      background: var(--surface-solid);
     }
 
     .footer {
       margin-top: 14px;
       padding: 0 4px;
       text-align: center;
-      font-size: 0.69rem;
+      font-size: 0.72rem;
       color: var(--fg-3);
+      line-height: 1.5;
     }
 
     .toast {
@@ -877,11 +1200,12 @@
       transform: translateX(-50%) translateY(16px);
       background: #0f172a;
       color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.2);
       padding: 8px 15px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease;
@@ -899,7 +1223,7 @@
     @media (min-width: 860px) {
       .shell { padding: 24px 24px 36px; }
       .layout {
-        grid-template-columns: 344px minmax(0, 1fr);
+        grid-template-columns: 356px minmax(0, 1fr);
         align-items: start;
         gap: 18px;
       }
@@ -931,7 +1255,10 @@
         grid-column: 1 / -1;
         border-right: none;
       }
-      .empty { grid-column: 1 / -1; }
+      .skeleton-block.single-span,
+      .empty {
+        grid-column: 1 / -1;
+      }
     }
   </style>
 </head>
@@ -940,19 +1267,32 @@
     <header class="topbar">
       <div class="top-loc">
         <span id="live-dot" class="live-dot pulse" aria-hidden="true"></span>
-        <select id="station-select" class="station-inline" aria-label="選擇天文台觀測站">
-          <option value="香港天文台">香港天文台</option>
-        </select>
+        <div class="station-picker">
+          <span id="station-label" class="station-label">香港天文台</span>
+          <svg class="station-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+          <select id="station-select" class="station-inline" aria-label="選擇天文台觀測站">
+            <option value="香港天文台">香港天文台</option>
+          </select>
+        </div>
       </div>
 
-      <button id="btn-refresh" class="circle-btn" type="button" aria-label="立即更新" title="立即更新">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-          <path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-          <path d="M16 16h5v5"/>
-        </svg>
-      </button>
+      <div class="top-actions">
+        <button id="btn-theme" class="circle-btn" type="button" aria-label="切換外觀主題" title="外觀：跟隨系統">
+          <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+        <button id="btn-refresh" class="circle-btn" type="button" aria-label="立即更新" title="立即更新">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+            <path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main class="layout">
@@ -975,8 +1315,8 @@
 
         <div class="hero-stats">
           <div class="stat-item">
-            <div class="stat-k">濕度</div>
-            <div class="stat-v hum"><span id="hum-val">--</span>%</div>
+            <div class="stat-k">濕度 <span id="hum-tag" class="stat-subtag" hidden>總部</span></div>
+            <div class="stat-v hum" id="hum-wrap"><span id="hum-val">--</span>%</div>
           </div>
           <div class="stat-item">
             <div class="stat-k">體感</div>
@@ -987,8 +1327,16 @@
             <div class="stat-v"><span id="dew-val">--</span>°C</div>
           </div>
           <div class="stat-item">
-            <div class="stat-k">空氣質素</div>
+            <div class="stat-k">空氣質素 <span id="aqhi-tag" class="stat-subtag" hidden>全港</span></div>
             <div class="stat-v" id="aqhi-val">--</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-k">紫外線</div>
+            <div class="stat-v" id="uv-val">--</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-k">分區雨量</div>
+            <div class="stat-v" id="rain-val">--</div>
           </div>
         </div>
 
@@ -998,6 +1346,7 @@
             <span class="warn-text">檢查天文台警告…</span>
           </div>
         </div>
+        <div id="warning-detail" class="warn-detail" hidden></div>
 
         <div class="hero-foot">
           <span id="day-phase-text">--</span>
@@ -1015,7 +1364,7 @@
                   <path d="m15 18-6-6 6-6"/>
                 </svg>
               </button>
-              <span id="bus-title-text" class="section-title">巴士到站</span>
+              <span id="bus-title-text" class="section-title">附近九巴站</span>
               <span id="bus-status-text" class="bus-meta"></span>
             </div>
 
@@ -1039,7 +1388,8 @@
                 <circle cx="11" cy="11" r="7"/>
                 <path d="m20 20-3.5-3.5"/>
               </svg>
-              <input id="route-filter" class="search-input" type="search" placeholder="搜尋路線，如 170、88K、A31、3M" aria-label="搜尋巴士路線" maxlength="12" enterkeyhint="search">
+              <input id="route-filter" class="search-input" type="search" placeholder="搜尋九巴 / 龍運 / 城巴 / 嶼巴路線，如 170、A31、3M" aria-label="搜尋巴士路線" maxlength="12" enterkeyhint="search">
+              <button id="btn-clear-search" class="search-clear" type="button" hidden aria-label="清除搜尋">×</button>
             </div>
             <button id="btn-gps" class="gps-btn" type="button" aria-label="定位附近巴士" title="定位附近巴士">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -1053,14 +1403,13 @@
           <div id="preset-strip" class="preset-strip" hidden aria-label="已收藏路線"></div>
         </div>
 
-        <div id="bus-stops-container" class="stops-wrap">
-          <div class="empty">正在讀取附近九巴站及預計到站時間…</div>
-        </div>
+        <div id="bus-stops-container" class="stops-wrap" aria-busy="true"></div>
       </section>
     </main>
 
     <footer class="footer">
-      數據：香港天文台 · 環保署 · 九巴 / 龍運 · 城巴 · 嶼巴
+      只使用官方開放數據：香港天文台 · 環保署 · data.gov.hk（九巴 / 龍運 · 城巴 · 嶼巴）<br>
+      附近車站清單暫以九巴官方全站座標顯示；搜尋欄支援九巴、龍運、城巴及嶼巴路線。
     </footer>
   </div>
 
@@ -1071,9 +1420,9 @@
       "use strict";
 
       /* =====================================================================
-       * 1. SECURITY, PREFS & SAFE FETCH
+       * 1. SECURITY, PREFS, VALIDATION & SAFE FETCH
        * ===================================================================== */
-      const STORAGE_KEY = "hk_live_hub_v3";
+      const STORAGE_KEY = "hk_live_hub_v4";
       const ALLOWED_HOSTS = new Set([
         "data.weather.gov.hk",
         "data.etabus.gov.hk",
@@ -1081,11 +1430,22 @@
         "static.data.gov.hk",
         "www.aqhi.gov.hk"
       ]);
+      const HK_BOUNDS = { minLat: 22.1, maxLat: 22.6, minLon: 113.8, maxLon: 114.5 };
       const STOP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+      const REFRESH_INTERVAL_SEC = 60;
+      const ETA_CONCURRENCY = 6;
+
+      function clampHkCoord(v, min, max, fallback) {
+        const n = Number(v);
+        if (!Number.isFinite(n) || n < min || n > max) return fallback;
+        return n;
+      }
 
       function loadPrefs() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("hk_live_hub_v2");
+          const raw = localStorage.getItem(STORAGE_KEY)
+            || localStorage.getItem("hk_live_hub_v3")
+            || localStorage.getItem("hk_live_hub_v2");
           const p = raw ? JSON.parse(raw) : {};
           return p && typeof p === "object" ? p : {};
         } catch {
@@ -1109,7 +1469,7 @@
         return u.toString();
       }
 
-      async function fetchJsonSafe(urlStr, timeoutMs = 10000, externalSignal = null) {
+      async function fetchWithPolicy(urlStr, timeoutMs = 10000, externalSignal = null) {
         const verified = safeHttpsUrl(urlStr);
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1124,16 +1484,41 @@
           externalSignal.addEventListener("abort", onExternalAbort, { once: true });
         }
         try {
-          const res = await fetch(verified, { method: "GET", signal: controller.signal });
+          const res = await fetch(verified, {
+            method: "GET",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            signal: controller.signal
+          });
           if (!res.ok) throw new Error("HTTP " + res.status);
-          return await res.json();
+          return res;
         } finally {
           clearTimeout(timer);
           if (externalSignal) externalSignal.removeEventListener("abort", onExternalAbort);
         }
       }
 
+      async function fetchJsonSafe(urlStr, timeoutMs = 10000, externalSignal = null) {
+        const res = await fetchWithPolicy(urlStr, timeoutMs, externalSignal);
+        return await res.json();
+      }
+
+      async function mapWithConcurrency(items, limit, fn) {
+        const results = new Array(items.length);
+        let cursor = 0;
+        const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+          while (true) {
+            const idx = cursor++;
+            if (idx >= items.length) break;
+            results[idx] = await fn(items[idx], idx);
+          }
+        });
+        await Promise.all(workers);
+        return results;
+      }
+
       function safeNum(v, fb = null) {
+        if (v === null || v === undefined || v === "") return fb;
         const n = Number(v);
         return Number.isFinite(n) ? n : fb;
       }
@@ -1155,14 +1540,89 @@
         el.textContent = String(msg);
         el.classList.add("show");
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function renderSkeleton(box, blocks = 2, rowsPerBlock = 4) {
+        clearEl(box);
+        box.setAttribute("aria-busy", "true");
+        for (let b = 0; b < blocks; b++) {
+          const blk = makeEl("div", "skeleton-block" + (blocks === 1 ? " single-span" : ""));
+          const bar = makeEl("div", "skeleton-bar");
+          const barSkel = makeEl("div", "skel");
+          barSkel.style.width = "48%";
+          bar.appendChild(barSkel);
+          blk.appendChild(bar);
+          for (let r = 0; r < rowsPerBlock; r++) {
+            const row = makeEl("div", "skeleton-row");
+            const left = makeEl("div", "skel");
+            left.style.width = r % 2 === 0 ? "58%" : "44%";
+            const right = makeEl("div", "skel");
+            right.style.width = "20%";
+            row.appendChild(left);
+            row.appendChild(right);
+            blk.appendChild(row);
+          }
+          box.appendChild(blk);
+        }
       }
 
       /* =====================================================================
-       * 2. INDEXEDDB CACHE (24h TTL for KMB / CTB stop metadata)
+       * 2. THEME CONTROLLER (auto / dark / light)
+       * ===================================================================== */
+      const THEME_ORDER = ["auto", "dark", "light"];
+      const THEME_META = {
+        auto: { title: "外觀：跟隨系統", darkColor: "#0b1120", lightColor: "#f4f6fa" },
+        dark: { title: "外觀：深色模式", darkColor: "#0b1120", lightColor: "#0b1120" },
+        light: { title: "外觀：淺色模式", darkColor: "#f4f6fa", lightColor: "#f4f6fa" }
+      };
+
+      function applyTheme(mode) {
+        const safeMode = THEME_ORDER.includes(mode) ? mode : "auto";
+        document.documentElement.setAttribute("data-theme", safeMode);
+        const btn = document.getElementById("btn-theme");
+        const ico = document.getElementById("theme-ico");
+        const meta = THEME_META[safeMode];
+        if (btn) {
+          btn.title = meta.title;
+          btn.setAttribute("aria-label", meta.title);
+        }
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const themeColor = safeMode === "dark" ? "#0b1120" : (safeMode === "light" ? "#f4f6fa" : (prefersDark ? "#0b1120" : "#f4f6fa"));
+        const metaEl = document.getElementById("meta-theme-color");
+        if (metaEl) metaEl.setAttribute("content", themeColor);
+
+        if (ico) {
+          clearEl(ico);
+          if (safeMode === "light") {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", "12"); c.setAttribute("cy", "12"); c.setAttribute("r", "4");
+            ico.appendChild(c);
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", "M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41");
+            ico.appendChild(p);
+          } else if (safeMode === "dark") {
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z");
+            ico.appendChild(p);
+          } else {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", "12"); c.setAttribute("cy", "12"); c.setAttribute("r", "9");
+            ico.appendChild(c);
+            const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", "M12 3a9 9 0 0 1 0 18Z");
+            p.setAttribute("fill", "currentColor");
+            p.setAttribute("stroke", "none");
+            ico.appendChild(p);
+          }
+        }
+      }
+
+      /* =====================================================================
+       * 3. INDEXEDDB CACHE (24h TTL for KMB / NLB metadata)
        * ===================================================================== */
       const idbCache = (() => {
-        const DB_NAME = "hk_live_cache_v1";
+        const DB_NAME = "hk_live_cache_v2";
         const STORE = "kv";
         let dbPromise = null;
 
@@ -1224,7 +1684,7 @@
       })();
 
       /* =====================================================================
-       * 3. PURE JS MATH ENGINE
+       * 4. PURE JS MATH ENGINE
        * ===================================================================== */
       const mathEngine = (() => {
         const R = 6371000;
@@ -1252,37 +1712,50 @@
       })();
 
       /* =====================================================================
-       * 4. STATE
+       * 5. STATE (NO FAKE WEATHER FALLBACKS)
        * ===================================================================== */
       const prefs = loadPrefs();
       const state = {
-        lat: safeNum(prefs.lat, 22.3193),
-        lon: safeNum(prefs.lon, 114.1694),
-        locName: typeof prefs.locName === "string" ? prefs.locName : "旺角",
+        lat: clampHkCoord(prefs.lat, HK_BOUNDS.minLat, HK_BOUNDS.maxLat, 22.3193),
+        lon: clampHkCoord(prefs.lon, HK_BOUNDS.minLon, HK_BOUNDS.maxLon, 114.1694),
+        locName: typeof prefs.locName === "string" && prefs.locName.trim() ? prefs.locName.trim() : "旺角",
         hasGps: prefs.locName === "目前位置",
         radius: [300, 500, 800].includes(Number(prefs.radius)) ? Number(prefs.radius) : 500,
-        station: typeof prefs.station === "string" ? prefs.station : "香港天文台",
-        favorites: Array.isArray(prefs.favorites) ? prefs.favorites.filter(x => typeof x === "string" && x.trim()) : [],
+        station: typeof prefs.station === "string" && prefs.station.trim() ? prefs.station.trim() : "香港天文台",
+        theme: THEME_ORDER.includes(prefs.theme) ? prefs.theme : "auto",
+        favorites: Array.isArray(prefs.favorites)
+          ? prefs.favorites.filter(x => typeof x === "string" && /^[A-Z0-9]{1,8}$/i.test(x.trim())).map(x => x.trim().toUpperCase()).slice(0, 10)
+          : [],
         mode: "nearby",
         activeRoute: "",
         expandedSections: new Set(),
+        shownSpecials: new Set(),
+        activeDirTab: null,
         routeFilter: "",
-        tempC: 18,
-        rh: 62,
-        hourFloat: 18.5,
+        tempC: null,
+        rh: null,
+        humPlace: "",
+        uvIndex: null,
+        rainMax: null,
+        rainPlace: "",
+        hourFloat: null,
         weatherData: null,
+        lastHkoSuccessTime: null,
+        lastRefreshMs: 0,
+        activeWarnKey: null,
         kmbStops: null,
+        kmbRoutes: null,
         ctbStopMemCache: new Map(),
         nlbRoutes: null,
         lastBusResults: null,
-        countdown: 60
+        countdown: REFRESH_INTERVAL_SEC
       };
 
       let routeAbortCtrl = null;
       let nearbyAbortCtrl = null;
 
       /* =====================================================================
-       * 5. CLOCK & SUBTLE AMBIENT DAY PHASE
+       * 6. CLOCK
        * ===================================================================== */
       const fmtTime = new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Hong_Kong",
@@ -1306,28 +1779,22 @@
         document.getElementById("clock-hm").textContent = `${hh}:${mm}`;
         document.getElementById("clock-sec").textContent = ss;
         document.getElementById("clock-date").textContent = fmtDate.format(now);
-
         document.getElementById("day-phase-text").textContent =
           h >= 5 && h < 8 ? "清晨 · HKT" :
           h >= 8 && h < 17 ? "日間 · HKT" :
           h >= 17 && h < 19 ? "黃昏 · HKT" : "夜間 · HKT";
 
-        const isDusk = (h >= 6 && h < 8) || (h >= 17 && h < 19);
-        const isNight = h >= 19 || h < 6;
-        document.body.classList.toggle("phase-dusk", isDusk);
-        document.body.classList.toggle("phase-night", isNight);
-
         if (!document.hidden) {
           state.countdown -= 1;
           if (state.countdown <= 0) {
-            state.countdown = 60;
+            state.countdown = REFRESH_INTERVAL_SEC;
             refreshAll(false);
           }
         }
       }
 
       /* =====================================================================
-       * 6. HKO WEATHER, WARNINGS & AQHI
+       * 7. HKO WEATHER, WARNINGS & AQHI (OFFICIAL DATA ONLY)
        * ===================================================================== */
       const WX_ICONS = {
         sunny: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZGVmcz48cmFkaWFsR3JhZGllbnQgaWQ9InNnIiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmYWNjMTUiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0idXJsKCNzZykiLz48ZyBzdHJva2U9IiNmNTllMGIiIHN0cm9rZS13aWR0aD0iMy40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIzMiIgeTE9IjciIHgyPSIzMiIgeTI9IjEzIi8+PGxpbmUgeDE9IjMyIiB5MT0iNTEiIHgyPSIzMiIgeTI9IjU3Ii8+PGxpbmUgeDE9IjciIHkxPSIzMiIgeDI9IjEzIiB5Mj0iMzIiLz48bGluZSB4MT0iNTEiIHkxPSIzMiIgeDI9IjU3IiB5Mj0iMzIiLz48bGluZSB4MT0iMTQuMyIgeTE9IjE0LjMiIHgyPSIxOC42IiB5Mj0iMTguNiIvPjxsaW5lIHgxPSI0NS40IiB5MT0iNDUuNCIgeDI9IjQ5LjciIHkyPSI0OS43Ii8+PGxpbmUgeDE9IjQ5LjciIHkxPSIxNC4zIiB4Mj0iNDUuNCIgeTI9IjE4LjYiLz48bGluZSB4MT0iMTguNiIgeTE9IjQ1LjQiIHgyPSIxNC4zIiB5Mj0iNDkuNyIvPjwvZz48L3N2Zz4=",
@@ -1342,20 +1809,20 @@
       };
 
       const WARN_ICONS = {
-        WFROST: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMDI4NGM3IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxnIHN0cm9rZT0iIzAzNjlhMSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PGxpbmUgeDE9IjIwIiB5MT0iNy41IiB4Mj0iMjAiIHkyPSIzMi41Ii8+PGxpbmUgeDE9IjkuMiIgeTE9IjEzLjc1IiB4Mj0iMzAuOCIgeTI9IjI2LjI1Ii8+PGxpbmUgeDE9IjMwLjgiIHkxPSIxMy43NSIgeDI9IjkuMiIgeTI9IjI2LjI1Ii8+PHBhdGggZD0iTTE3LjIgMTAuNSAyMCAxMy4yIDIyLjggMTAuNSIvPjxwYXRoIGQ9Ik0xNy4yIDI5LjUgMjAgMjYuOCAyMi44IDI5LjUiLz48cGF0aCBkPSJNMTAuNCAxNy42IDEzLjkgMTYuNSAxMyAxMyIvPjxwYXRoIGQ9Ik0yOS42IDIyLjQgMjYuMSAyMy41IDI3IDI3Ii8+PHBhdGggZD0iTTI5LjYgMTcuNiAyNi4xIDE2LjUgMjcgMTMiLz48cGF0aCBkPSJNMTAuNCAyMi40IDEzLjkgMjMuNSAxMyAyNyIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyLjIiIGZpbGw9IiMwMzY5YTEiLz48L3N2Zz4=",
-        WCOLD: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzFlNDBhZiIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTE3IDIyLjhWMTFhMyAzIDAgMCAxIDYgMHYxMS44YTUuNSA1LjUgMCAxIDEtNiAwWiIvPjxsaW5lIHgxPSIyNS41IiB5MT0iMTIiIHgyPSIyOCIgeTI9IjEyIi8+PGxpbmUgeDE9IjI1LjUiIHkxPSIxNiIgeDI9IjI4IiB5Mj0iMTYiLz48bGluZSB4MT0iMjUuNSIgeTE9IjIwIiB4Mj0iMjgiIHkyPSIyMCIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI3LjIiIHI9IjMuMiIgZmlsbD0iIzFkNGVkOCIvPjxsaW5lIHgxPSIyMCIgeTE9IjE4LjUiIHgyPSIyMCIgeTI9IjI1IiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMi4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
-        WHOT: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2I5MWMxYyIgc3Ryb2tlLXdpZHRoPSIxLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTE3IDIyLjhWMTFhMyAzIDAgMCAxIDYgMHYxMS44YTUuNSA1LjUgMCAxIDEtNiAwWiIvPjxsaW5lIHgxPSIyNS41IiB5MT0iMTIiIHgyPSIyOCIgeTI9IjEyIi8+PGxpbmUgeDE9IjI1LjUiIHkxPSIxNiIgeDI9IjI4IiB5Mj0iMTYiLz48bGluZSB4MT0iMjUuNSIgeTE9IjIwIiB4Mj0iMjgiIHkyPSIyMCIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI3LjIiIHI9IjMuMiIgZmlsbD0iI2RjMjYyNiIvPjxsaW5lIHgxPSIyMCIgeTE9IjExIiB4Mj0iMjAiIHkyPSIyNSIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
-        WMSGNL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjkuMiIgZmlsbD0iIzBmMTcyYSIvPjwvc3ZnPg==",
-        WFIREY: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmJlYiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0yMCA3LjUgMzIuNSAzMEg3LjVaIiBmaWxsPSIjZmVmM2M3IiBzdHJva2U9IiNkOTc3MDYiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTIwIDE1YzEgMy4yIDQgNS4yIDQgOC41YTQgNCAwIDEgMS04IDBjMC0yLjUgMS43LTQuNSAyLjYtNiAuMiAxLjQgMS4xIDIuMiAxLjEgMi4ycy0uMy0yLjYuMy00LjdaIiBmaWxsPSIjZDk3NzA2Ii8+PC9zdmc+",
-        WFIRER: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZlZjJmMiIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0yMCA3LjUgMzIuNSAzMEg3LjVaIiBmaWxsPSIjZmVlMmUyIiBzdHJva2U9IiNkYzI2MjYiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTIwIDE1YzEgMy4yIDQgNS4yIDQgOC41YTQgNCAwIDEgMS04IDBjMC0yLjUgMS43LTQuNSAyLjYtNiAuMiAxLjQgMS4xIDIuMiAxLjEgMi4ycy0uMy0yLjYuMy00LjdaIiBmaWxsPSIjZGMyNjI2Ii8+PC9zdmc+",
-        WRAINA: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmJlYiIgc3Ryb2tlPSIjZDk3NzA2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0xMi41IDIyLjVoMTVhNSA1IDAgMCAwIC40LTEwQTcgNyAwIDAgMCAxNC41IDExYTUuNSA1LjUgMCAwIDAtMiAxMS41WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjQ1MzA5IiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIHN0cm9rZT0iI2Q5NzcwNiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxNCIgeTE9IjI2LjUiIHgyPSIxMi4yIiB5Mj0iMzEuNSIvPjxsaW5lIHgxPSIyMC41IiB5MT0iMjYuNSIgeDI9IjE4LjciIHkyPSIzMS41Ii8+PGxpbmUgeDE9IjI3IiB5MT0iMjYuNSIgeDI9IjI1LjIiIHkyPSIzMS41Ii8+PC9nPjwvc3ZnPg==",
-        WRAINR: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZlZjJmMiIgc3Ryb2tlPSIjZGMyNjI2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0xMi41IDIyLjVoMTVhNSA1IDAgMCAwIC40LTEwQTcgNyAwIDAgMCAxNC41IDExYTUuNSA1LjUgMCAwIDAtMiAxMS41WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjkxYzFjIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIHN0cm9rZT0iI2RjMjYyNiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxNCIgeTE9IjI2LjUiIHgyPSIxMi4yIiB5Mj0iMzEuNSIvPjxsaW5lIHgxPSIyMC41IiB5MT0iMjYuNSIgeDI9IjE4LjciIHkyPSIzMS41Ii8+PGxpbmUgeDE9IjI3IiB5MT0iMjYuNSIgeDI9IjI1LjIiIHkyPSIzMS41Ii8+PC9nPjwvc3ZnPg==",
-        WRAINB: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iIzBmMTcyYSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0xMi41IDIyLjVoMTVhNSA1IDAgMCAwIC40LTEwQTcgNyAwIDAgMCAxNC41IDExYTUuNSA1LjUgMCAwIDAtMiAxMS41WiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjhmYWZjIiBzdHJva2Utd2lkdGg9IjEuOCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIHN0cm9rZT0iI2Y4ZmFmYyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxNCIgeTE9IjI2LjUiIHgyPSIxMi4yIiB5Mj0iMzEuNSIvPjxsaW5lIHgxPSIyMC41IiB5MT0iMjYuNSIgeDI9IjE4LjciIHkyPSIzMS41Ii8+PGxpbmUgeDE9IjI3IiB5MT0iMjYuNSIgeDI9IjI1LjIiIHkyPSIzMS41Ii8+PC9nPjwvc3ZnPg==",
-        WTS: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjY2E4YTA0IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwb2x5Z29uIHBvaW50cz0iMjIuNSw3LjUgMTIsMjIgMTksMjIgMTYuNSwzMi41IDI4LDE3LjUgMjEsMTcuNSIgZmlsbD0iI2NhOGEwNCIvPjwvc3ZnPg==",
-        WTCSGNL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjAiIHI9IjQuOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMGYxNzJhIiBzdHJva2Utd2lkdGg9IjIuNCIvPjxwYXRoIGQ9Ik0yMCAxNS4yYzEuNi00LjIgNS40LTYuMiA5LjItNS40IiBmaWxsPSJub25lIiBzdHJva2U9IiMwZjE3MmEiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjAgMjQuOGMtMS42IDQuMi01LjQgNi4yLTkuMiA1LjQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
-        WL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjOTI0MDBlIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik03LjUgMzEgMTkgMTFsMTMuNSAyMFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzkyNDAwZSIgc3Ryb2tlLXdpZHRoPSIxLjkiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSIyNyIgY3k9IjE3IiByPSIyLjEiIGZpbGw9IiM5MjQwMGUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjIyIiByPSIxLjYiIGZpbGw9IiM5MjQwMGUiLz48L3N2Zz4=",
-        WFNTSA: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjMDM2OWExIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAzNjlhMSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxwYXRoIGQ9Ik03LjUgMTYuNXEzLjEtMy4yIDYuMjUgMHQ2LjI1IDAgNi4yNSAwIDYuMjUgMCIvPjxwYXRoIGQ9Ik03LjUgMjMuNXEzLjEtMy4yIDYuMjUgMHQ2LjI1IDAgNi4yNSAwIDYuMjUgMCIvPjwvZz48L3N2Zz4=",
-        WARN: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIj48cmVjdCB4PSIxLjUiIHk9IjEuNSIgd2lkdGg9IjM3IiBoZWlnaHQ9IjM3IiByeD0iNSIgZmlsbD0iI2ZmZmZmZiIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwYXRoIGQ9Ik0yMCA4LjUgMzIgMzBIOFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48bGluZSB4MT0iMjAiIHkxPSIxNS41IiB4Mj0iMjAiIHkyPSIyMyIgc3Ryb2tlPSIjNDc1NTY5IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjYuNSIgcj0iMS4zIiBmaWxsPSIjNDc1NTY5Ii8+PC9zdmc+"
+        WFROST: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzM4YmRmOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAzNjlhMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBmaWxsPSJub25lIj48cGF0aCBkPSJNMjAgOHYyNE05LjYgMTRsMjAuOCAxMk0zMC40IDE0TDkuNiAyNiIvPjxwYXRoIGQ9Ik0xNi44IDExLjIgMjAgMTRsMy4yLTIuOE0xNi44IDI4LjggMjAgMjZsMy4yIDIuOCIvPjwvZz48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIyLjIiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
+        WCOLD: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzBlYTVlOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzFkNGVkOCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTE3IDIyLjhWMTFhMyAzIDAgMCAxIDYgMHYxMS44YTUuOCA1LjggMCAxIDEtNiAwWiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIyKSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI3LjIiIHI9IjMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjAgMTl2NyIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI2IDEyaDNNMjYgMTZoMi4yIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        WHOT: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2RjMjYyNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTE3IDIyLjhWMTFhMyAzIDAgMCAxIDYgMHYxMS44YTUuOCA1LjggMCAxIDEtNiAwWiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjIyKSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjI3LjIiIHI9IjMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNMjAgMTEuNXYxNC41IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjYgMTJoM00yNiAxNmgyLjIiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+        WMSGNL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzMzNDE1NSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBmMTcyYSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iOC4yIiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTEzIDIwYzIuMi0xLjggNC40LTEuOCA3IDBzNC44IDEuOCA3IDAiIHN0cm9rZT0iIzBmMTcyYSIgc3Ryb2tlLXdpZHRoPSIxLjgiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+        WFIREY: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZiYmYyNCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2Q5NzcwNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTIxIDhjLjYgNC4yLTIuMiA2LjYtMS40IDkuNSAxLjgtMSAyLjgtMi42IDMuMi00LjQgMi44IDIuNiA1LjIgNi4xIDUuMiAxMC4yYTggOCAwIDEgMS0xNiAwYzAtNC40IDMuNS03LjYgNS4yLTEwLjMgMS40LTIuMSAyLjctMy40IDMuOC01WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yMC4yIDIxLjVjMS42IDEuNSAyLjYgMy4xIDIuNiA0LjhhMi44IDIuOCAwIDEgMS01LjYgMGMwLTEuNyAxLjMtMy4yIDMtNC44WiIgZmlsbD0iI2Q5NzcwNiIvPjwvc3ZnPg==",
+        WFIRER: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2VmNDQ0NCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2I5MWMxYyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTIxIDhjLjYgNC4yLTIuMiA2LjYtMS40IDkuNSAxLjgtMSAyLjgtMi42IDMuMi00LjQgMi44IDIuNiA1LjIgNi4xIDUuMiAxMC4yYTggOCAwIDEgMS0xNiAwYzAtNC40IDMuNS03LjYgNS4yLTEwLjMgMS40LTIuMSAyLjctMy40IDMuOC01WiIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yMC4yIDIxLjVjMS42IDEuNSAyLjYgMy4xIDIuNiA0LjhhMi44IDIuOCAwIDEgMS01LjYgMGMwLTEuNyAxLjMtMy4yIDMtNC44WiIgZmlsbD0iI2I5MWMxYyIvPjwvc3ZnPg==",
+        WRAINA: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2VhYjMwOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2ExNjIwNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTEyLjUgMjIuNWgxNWE0LjggNC44IDAgMCAwIC40LTkuNThBNi44IDYuOCAwIDAgMCAxNC42IDEyYTUuMyA1LjMgMCAwIDAtMi4xIDEwLjVaIiBmaWxsPSIjZmZmIi8+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTQuNSAyNi41IDEzIDMxTTIwLjUgMjYuNSAxOSAzMU0yNi41IDI2LjUgMjUgMzEiLz48L2c+PC9zdmc+",
+        WRAINR: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2VmNDQ0NCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzk5MWIxYiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTEyLjUgMjIuNWgxNWE0LjggNC44IDAgMCAwIC40LTkuNThBNi44IDYuOCAwIDAgMCAxNC42IDEyYTUuMyA1LjMgMCAwIDAtMi4xIDEwLjVaIiBmaWxsPSIjZmZmIi8+PGcgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTQuNSAyNi41IDEzIDMxTTIwLjUgMjYuNSAxOSAzMU0yNi41IDI2LjUgMjUgMzEiLz48L2c+PC9zdmc+",
+        WRAINB: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFlMjkzYiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAyMDYxNyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4yKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTEyLjUgMjIuNWgxNWE0LjggNC44IDAgMCAwIC40LTkuNThBNi44IDYuOCAwIDAgMCAxNC42IDEyYTUuMyA1LjMgMCAwIDAtMi4xIDEwLjVaIiBmaWxsPSIjZjhmYWZjIi8+PGcgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMTQuNSAyNi41IDEzIDMxTTIwLjUgMjYuNSAxOSAzMU0yNi41IDI2LjUgMjUgMzEiLz48L2c+PC9zdmc+",
+        WTS: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzM3MzBhMyIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBvbHlnb24gcG9pbnRzPSIyMi44LDcuNSAxMS41LDIyIDE4LjgsMjIgMTYuNSwzMi41IDI4LjUsMTcuNSAyMS4yLDE3LjUiIGZpbGw9IiNmZGUwNDciLz48L3N2Zz4=",
+        WTCSGNL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFlM2E4YSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBmMTcyYSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iNC42IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMi42Ii8+PHBhdGggZD0iTTIwIDE1LjRjMi40LTQuMiA2LjgtNS44IDEwLjItNC4yTTIwIDI0LjZjLTIuNCA0LjItNi44IDUuOC0xMC4yIDQuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        WL: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2I0NTMwOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzc4MzUwZiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTcuNSAzMCAxOC41IDEwLjUgMzEgMzBaIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMjcuNSIgY3k9IjE3IiByPSIyLjMiIGZpbGw9IiNmZGU2OGEiLz48Y2lyY2xlIGN4PSIzMS41IiBjeT0iMjIuNSIgcj0iMS44IiBmaWxsPSIjZmRlNjhhIi8+PC9zdmc+",
+        WFNTSA: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzA2YjZkNCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAzNjlhMSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNNy41IDE2cTMuMS0zLjIgNi4yNSAwdDYuMjUgMCA2LjI1IDAgNi4yNSAwIi8+PHBhdGggZD0iTTcuNSAyMy41cTMuMS0zLjIgNi4yNSAwdDYuMjUgMCA2LjI1IDAgNi4yNSAwIi8+PC9nPjwvc3ZnPg==",
+        WARN: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MCA0MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzY0NzQ4YiIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzMzNDE1NSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcng9IjEwIiBmaWxsPSJ1cmwoI2cpIi8+PHBhdGggZD0iTTIwIDkgMzIgMzBIOFoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cGF0aCBkPSJNMjAgMTUuNXY2LjUiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIyLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIwIiBjeT0iMjYiIHI9IjEuNCIgZmlsbD0iIzMzNDE1NSIvPjwvc3ZnPg=="
       };
 
       function resolveWxIcon(iconArr, hourFloat, tempC) {
@@ -1372,7 +1839,8 @@
         if (code >= 70 && code <= 75) return { src: WX_ICONS.moon, alt: "天色良好" };
         if (Number.isFinite(tempC) && tempC <= 13) return { src: WX_ICONS.cold, alt: "寒冷" };
         if (Number.isFinite(tempC) && tempC >= 32) return { src: WX_ICONS.hot, alt: "炎熱" };
-        return (hourFloat >= 6 && hourFloat < 18.5)
+        const h = Number.isFinite(hourFloat) ? hourFloat : 12;
+        return (h >= 6 && h < 18.5)
           ? { src: WX_ICONS.partly, alt: "日間天氣" }
           : { src: WX_ICONS.moon, alt: "夜間天氣" };
       }
@@ -1397,19 +1865,50 @@
       }
 
       function renderWeatherMetrics() {
-        if (!state.weatherData) {
-          ["temp-val", "hum-val", "apparent-val", "dew-val"].forEach(id => {
-            document.getElementById(id).textContent = "--";
-          });
-          return;
-        }
         const t = state.tempC;
         const rh = state.rh;
         document.getElementById("temp-val").textContent = Number.isFinite(t) ? t.toFixed(1).replace(/\.0$/, "") : "--";
         document.getElementById("hum-val").textContent = Number.isFinite(rh) ? String(Math.round(rh)) : "--";
+
+        const humTag = document.getElementById("hum-tag");
+        const humWrap = document.getElementById("hum-wrap");
+        if (state.humPlace && state.station && state.humPlace !== state.station) {
+          humTag.hidden = false;
+          humTag.textContent = state.humPlace === "香港天文台" ? "總部" : state.humPlace;
+          humWrap.title = `濕度觀測站：${state.humPlace}`;
+        } else {
+          humTag.hidden = true;
+          humWrap.removeAttribute("title");
+        }
+
         if (Number.isFinite(t) && Number.isFinite(rh)) {
           document.getElementById("apparent-val").textContent = mathEngine.apparentTemp(t, rh).toFixed(1);
           document.getElementById("dew-val").textContent = mathEngine.dewPoint(t, rh).toFixed(1);
+        } else {
+          document.getElementById("apparent-val").textContent = "--";
+          document.getElementById("dew-val").textContent = "--";
+        }
+
+        const uvEl = document.getElementById("uv-val");
+        if (Number.isFinite(state.uvIndex)) {
+          const u = state.uvIndex;
+          uvEl.textContent = `${u}`;
+          uvEl.className = "stat-v " + (u <= 2 ? "aqhi-low" : u <= 5 ? "aqhi-mod" : u <= 7 ? "aqhi-high" : "aqhi-vhigh");
+        } else if (Number.isFinite(state.hourFloat) && (state.hourFloat < 6.5 || state.hourFloat >= 18.5)) {
+          uvEl.textContent = "夜間無讀數";
+          uvEl.className = "stat-v muted";
+        } else {
+          uvEl.textContent = "--";
+          uvEl.className = "stat-v";
+        }
+
+        const rainEl = document.getElementById("rain-val");
+        if (Number.isFinite(state.rainMax)) {
+          rainEl.textContent = state.rainMax === 0 ? "0 mm" : `≤${state.rainMax} mm`;
+          rainEl.title = state.rainPlace ? `最高分區雨量：${state.rainPlace}` : "全港分區雨量上限";
+        } else {
+          rainEl.textContent = "--";
+          rainEl.removeAttribute("title");
         }
       }
 
@@ -1433,6 +1932,8 @@
           sel.value = pick;
           state.station = pick;
         }
+        const lbl = document.getElementById("station-label");
+        if (lbl) lbl.textContent = state.station;
       }
 
       function aqhiLabelAndClass(num) {
@@ -1443,6 +1944,33 @@
         if (num <= 10) return { text: `${num} 甚高`, cls: "aqhi-vhigh" };
         return { text: "10+ 嚴重", cls: "aqhi-vhigh" };
       }
+
+      const AQHI_STATION_HINTS = {
+        "香港天文台": "中西區",
+        "京士柏": "旺角",
+        "跑馬地": "銅鑼灣",
+        "黃竹坑": "南區",
+        "筲箕灣": "東區",
+        "觀塘": "觀塘",
+        "九龍城": "深水埗",
+        "深水埗": "深水埗",
+        "旺角": "旺角",
+        "沙田": "沙田",
+        "大埔": "大埔",
+        "元朗": "元朗",
+        "屯門": "屯門",
+        "荃灣": "荃灣",
+        "將軍澳": "將軍澳",
+        "塔門": "塔門",
+        "東涌": "東涌",
+        "上水": "北區",
+        "打鼓嶺": "北區",
+        "石崗": "元朗",
+        "流浮山": "元朗",
+        "赤鱲角": "東涌",
+        "山頂": "中西區",
+        "中環": "中環"
+      };
 
       function pickMatchingAqhiItem(items) {
         if (!Array.isArray(items) || items.length === 0) return null;
@@ -1460,41 +1988,52 @@
           .filter(x => x && Number.isFinite(x.val));
 
         if (parsed.length === 0) return null;
-        const hints = [state.locName, state.station].filter(Boolean);
-        for (const h of hints) {
-          const hit = parsed.find(p => h.includes(p.name) || p.name.includes(h.slice(0, 2)));
-          if (hit) return { val: hit.val, label: hit.raw, station: hit.name };
+
+        const candidates = [
+          state.locName,
+          state.station,
+          AQHI_STATION_HINTS[state.locName],
+          AQHI_STATION_HINTS[state.station]
+        ].filter(Boolean);
+
+        for (const key of candidates) {
+          const exact = parsed.find(p => p.name === key);
+          if (exact) return { val: exact.val, label: exact.raw, station: exact.name };
         }
-        const avg = Math.round(parsed.reduce((a, b) => a + b.val, 0) / parsed.length);
-        return { val: avg, label: String(avg), station: "全港平均" };
+        for (const key of candidates) {
+          const contains = parsed.find(p => key.includes(p.name) || p.name.includes(key));
+          if (contains) return { val: contains.val, label: contains.raw, station: contains.name };
+        }
+
+        // Report actual official min-max range rather than an invented average
+        const vals = parsed.map(p => p.val);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const hasPlus = parsed.some(p => p.raw.includes("+"));
+        const label = minV === maxV ? `${minV}${hasPlus ? "+" : ""}` : `${minV}–${maxV}${hasPlus ? "+" : ""}`;
+        return { val: maxV, label, station: "全港監測站範圍" };
       }
 
       async function fetchAqhi() {
         const el = document.getElementById("aqhi-val");
         if (!el) return;
         try {
-          const url = safeHttpsUrl("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml");
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 9000);
-          let xmlText = "";
-          try {
-            const res = await fetch(url, { signal: ctrl.signal });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            xmlText = await res.text();
-          } finally {
-            clearTimeout(timer);
-          }
+          const res = await fetchWithPolicy("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml", 9000);
+          const xmlText = await res.text();
           const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+          if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
           const match = pickMatchingAqhiItem(Array.from(doc.querySelectorAll("item")));
           if (match) {
             const meta = aqhiLabelAndClass(match.val);
             el.textContent = `${match.label} ${meta.text.split(" ")[1] || ""}`.trim();
             el.className = "stat-v " + meta.cls;
-            el.title = `空氣質素監測站：${match.station}`;
+            el.title = `環保署官方數據（${match.station}）`;
+            const tag = document.getElementById("aqhi-tag");
+            if (tag) tag.hidden = match.station !== "全港監測站範圍";
             return;
           }
         } catch {
-          // Fall through to JSON summary
+          // Fall through to official JSON range
         }
 
         try {
@@ -1526,20 +2065,43 @@
             const meta = aqhiLabelAndClass(maxNum);
             el.textContent = `${displayVal} ${meta.text.split(" ")[1] || ""}`.trim();
             el.className = "stat-v " + meta.cls;
-            el.title = "全港一般監測站";
+            el.title = "環保署官方數據（全港一般監測站範圍）";
+            const tag = document.getElementById("aqhi-tag");
+            if (tag) tag.hidden = false;
             return;
           }
         } catch {
-          // Ignore and show placeholder
+          // Show placeholder
         }
         el.textContent = "--";
         el.className = "stat-v";
         el.removeAttribute("title");
       }
 
+      function toggleWarnDetail(key, title, timeStr, bodyText, container) {
+        if (state.activeWarnKey === key && !container.hidden) {
+          state.activeWarnKey = null;
+          container.hidden = true;
+          document.querySelectorAll(".warn-pill").forEach(p => p.classList.remove("active"));
+          return;
+        }
+        state.activeWarnKey = key;
+        document.querySelectorAll(".warn-pill").forEach(p => {
+          p.classList.toggle("active", p.dataset.warnKey === key);
+        });
+        clearEl(container);
+        const head = makeEl("div", "warn-detail-head");
+        head.appendChild(makeEl("span", "", title));
+        if (timeStr) head.appendChild(makeEl("span", "warn-detail-time", `發出：${timeStr}`));
+        container.appendChild(head);
+        container.appendChild(makeEl("div", "", bodyText || "詳情請參閱香港天文台官方公布。"));
+        container.hidden = false;
+      }
+
       async function fetchHko() {
         const dot = document.getElementById("live-dot");
         const warnList = document.getElementById("warning-list");
+        const warnDetail = document.getElementById("warning-detail");
         try {
           const [rhr, warnsum] = await Promise.all([
             fetchJsonSafe("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=rhrread&lang=tc"),
@@ -1547,14 +2109,46 @@
           ]);
 
           state.weatherData = rhr;
+          state.lastHkoSuccessTime = fmtTime.format(new Date()).slice(0, 5);
+
           const temps = Array.isArray(rhr?.temperature?.data) ? rhr.temperature.data : [];
           if (temps.length > 0) {
             populateStations(temps);
             const cur = temps.find(x => x.place === state.station) || temps[0];
-            state.tempC = safeNum(cur?.value, 18);
+            state.tempC = safeNum(cur?.value, null);
+          } else {
+            state.tempC = null;
           }
+
           const hums = Array.isArray(rhr?.humidity?.data) ? rhr.humidity.data : [];
-          if (hums.length > 0) state.rh = safeNum(hums[0]?.value, 62);
+          if (hums.length > 0) {
+            state.rh = safeNum(hums[0]?.value, null);
+            state.humPlace = typeof hums[0]?.place === "string" ? hums[0].place : "";
+          } else {
+            state.rh = null;
+            state.humPlace = "";
+          }
+
+          const uvData = Array.isArray(rhr?.uvindex?.data) ? rhr.uvindex.data : [];
+          state.uvIndex = uvData.length > 0 ? safeNum(uvData[0]?.value, null) : null;
+
+          const rainData = Array.isArray(rhr?.rainfall?.data) ? rhr.rainfall.data : [];
+          if (rainData.length > 0) {
+            let maxR = -1;
+            let maxPlace = "";
+            for (const item of rainData) {
+              const v = safeNum(item?.max, null);
+              if (v !== null && v > maxR) {
+                maxR = v;
+                maxPlace = typeof item?.place === "string" ? item.place : "";
+              }
+            }
+            state.rainMax = maxR >= 0 ? maxR : null;
+            state.rainPlace = maxPlace;
+          } else {
+            state.rainMax = null;
+            state.rainPlace = "";
+          }
 
           renderWeatherMetrics();
           const wxInfo = resolveWxIcon(rhr?.icon, state.hourFloat, state.tempC);
@@ -1571,59 +2165,56 @@
           const msgs = Array.isArray(rhr?.warningMessage) ? rhr.warningMessage.filter(m => typeof m === "string" && m.trim()) : [];
 
           if (active.length === 0 && msgs.length === 0) {
+            state.activeWarnKey = null;
+            warnDetail.hidden = true;
             const ok = makeEl("span", "warn-clear");
             ok.appendChild(makeEl("span", "warn-dot"));
             ok.appendChild(makeEl("span", "", "無生效天氣警告"));
             warnList.appendChild(ok);
           } else {
-            for (const w of active) {
-              const timeStr = (typeof w.issueTime === "string" && w.issueTime.length >= 16)
-                ? w.issueTime.slice(11, 16)
-                : "";
-              const tip = timeStr ? `${w.name}（${timeStr}）` : w.name;
-              const btn = makeEl("button", "warn-badge");
+            const listToRender = active.length > 0
+              ? active.map((w, i) => {
+                  const timeStr = (typeof w.issueTime === "string" && w.issueTime.length >= 16)
+                    ? w.issueTime.slice(11, 16)
+                    : "";
+                  const matchedMsg = msgs.find(m => m.includes(w.name)) || msgs.join(" ") || "";
+                  return { key: w.code || `w_${i}`, name: w.name, code: w.code || "", timeStr, detail: matchedMsg };
+                })
+              : msgs.map((m, i) => ({ key: `m_${i}`, name: m.length > 14 ? m.slice(0, 14) + "…" : m, code: "", timeStr: "", detail: m }));
+
+            for (const item of listToRender) {
+              const btn = makeEl("button", "warn-pill");
               btn.type = "button";
-              btn.title = tip;
-              btn.setAttribute("aria-label", tip);
+              btn.dataset.warnKey = item.key;
+              if (state.activeWarnKey === item.key) btn.classList.add("active");
               const img = document.createElement("img");
-              img.src = resolveWarnIcon(w.code, w.name);
-              img.alt = w.name;
-              img.width = 34;
-              img.height = 34;
+              img.src = resolveWarnIcon(item.code, item.name);
+              img.alt = "";
+              img.width = 24;
+              img.height = 24;
               btn.appendChild(img);
-              btn.addEventListener("click", () => showToast(tip));
+              btn.appendChild(makeEl("span", "", item.name));
+              btn.addEventListener("click", () => toggleWarnDetail(item.key, item.name, item.timeStr, item.detail, warnDetail));
               warnList.appendChild(btn);
             }
-            if (active.length === 0) {
-              for (const m of msgs) {
-                const btn = makeEl("button", "warn-badge");
-                btn.type = "button";
-                btn.title = m;
-                btn.setAttribute("aria-label", m);
-                const img = document.createElement("img");
-                img.src = resolveWarnIcon("", m);
-                img.alt = m;
-                img.width = 34;
-                img.height = 34;
-                btn.appendChild(img);
-                btn.addEventListener("click", () => showToast(m));
-                warnList.appendChild(btn);
-              }
-            }
           }
+          return true;
         } catch {
           dot.className = "live-dot warn";
           renderWeatherMetrics();
-          clearEl(warnList);
-          const row = makeEl("div", "warn-row");
-          row.appendChild(makeEl("span", "warn-dot"));
-          row.appendChild(makeEl("span", "warn-text", "暫未能連線天文台"));
-          warnList.appendChild(row);
+          if (!state.weatherData) {
+            clearEl(warnList);
+            const row = makeEl("div", "warn-row");
+            row.appendChild(makeEl("span", "warn-dot"));
+            row.appendChild(makeEl("span", "warn-text", "暫未能連線天文台"));
+            warnList.appendChild(row);
+          }
+          return false;
         }
       }
 
       /* =====================================================================
-       * 7. BUS HEADER, RADIUS SEGMENT & FAVORITES
+       * 8. BUS HEADER, RADIUS SEGMENT & FAVORITES
        * ===================================================================== */
       function updateBusHeaderControls() {
         const isRoute = state.mode === "route" && !!state.activeRoute;
@@ -1636,8 +2227,7 @@
         backBtn.hidden = !isRoute;
         pinBtn.hidden = !isRoute;
         seg.hidden = isRoute;
-
-        titleEl.textContent = isRoute ? state.activeRoute : "巴士到站";
+        titleEl.textContent = isRoute ? state.activeRoute : "附近九巴站";
 
         if (isRoute) {
           const isFav = state.favorites.includes(state.activeRoute);
@@ -1650,6 +2240,12 @@
             btn.classList.toggle("active", Number(btn.dataset.radius) === state.radius);
           });
         }
+      }
+
+      function syncClearSearchBtn() {
+        const input = document.getElementById("route-filter");
+        const clearBtn = document.getElementById("btn-clear-search");
+        if (clearBtn) clearBtn.hidden = !input.value.trim();
       }
 
       function renderFavoritesStrip() {
@@ -1667,6 +2263,10 @@
           chip.addEventListener("click", () => {
             document.getElementById("route-filter").value = route;
             state.routeFilter = route;
+            syncClearSearchBtn();
+            state.expandedSections.clear();
+            state.shownSpecials.clear();
+            state.activeDirTab = null;
             lookupDirectRoute(route);
           });
           strip.appendChild(chip);
@@ -1698,15 +2298,18 @@
         state.mode = "nearby";
         state.activeRoute = "";
         state.expandedSections.clear();
+        state.shownSpecials.clear();
+        state.activeDirTab = null;
         state.routeFilter = "";
         document.getElementById("route-filter").value = "";
+        syncClearSearchBtn();
         updateBusHeaderControls();
         renderFavoritesStrip();
         fetchNearbyBuses();
       }
 
       /* =====================================================================
-       * 8. KMB & CTB BUS LOGIC (IndexedDB Cache + AbortController)
+       * 9. BUS LOGIC (KMB/LWB + CTB + NLB, IndexedDB, Concurrency Limiter)
        * ===================================================================== */
       function etaMins(iso) {
         if (!iso || typeof iso !== "string") return null;
@@ -1719,8 +2322,16 @@
       }
 
       function sortValidEtas(etas) {
+        const seen = new Set();
         return etas
-          .map(x => ({ raw: x, mins: etaMins(x?.eta) }))
+          .filter(x => {
+            if (!x || typeof x.eta !== "string") return false;
+            const key = `${x.eta}|${x.eta_seq ?? ""}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .map(x => ({ raw: x, mins: etaMins(x.eta) }))
           .filter(x => x.mins !== null && x.mins >= -1)
           .sort((a, b) => a.mins - b.mins);
       }
@@ -1747,13 +2358,11 @@
 
       async function ensureKmbStops(signal) {
         if (state.kmbStops && state.kmbStops.length > 0) return state.kmbStops;
-
         const cached = await idbCache.get("kmb_stops", STOP_CACHE_TTL_MS);
         if (Array.isArray(cached) && cached.length > 0) {
           state.kmbStops = cached;
           return cached;
         }
-
         const res = await fetchJsonSafe("https://data.etabus.gov.hk/v1/transport/kmb/stop", 25000, signal);
         const raw = Array.isArray(res?.data) ? res.data : [];
         const parsed = raw
@@ -1765,12 +2374,40 @@
             lon: safeNum(s.long, null)
           }))
           .filter(s => s.stop && s.lat !== null && s.lon !== null);
-
         if (parsed.length > 0) {
           state.kmbStops = parsed;
           idbCache.set("kmb_stops", parsed);
         }
         return parsed;
+      }
+
+      async function ensureKmbRoutes(signal) {
+        if (state.kmbRoutes && state.kmbRoutes.length > 0) return state.kmbRoutes;
+        const cached = await idbCache.get("kmb_routes", STOP_CACHE_TTL_MS);
+        if (Array.isArray(cached) && cached.length > 0) {
+          state.kmbRoutes = cached;
+          return cached;
+        }
+        try {
+          const res = await fetchJsonSafe("https://data.etabus.gov.hk/v1/transport/kmb/route/", 15000, signal);
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          const parsed = raw
+            .map(r => ({
+              route: String(r.route || "").trim().toUpperCase(),
+              bound: String(r.bound || "").toUpperCase(),
+              service_type: String(r.service_type || "1"),
+              dest_tc: String(r.dest_tc || "")
+            }))
+            .filter(r => r.route && (r.bound === "O" || r.bound === "I"));
+          if (parsed.length > 0) {
+            state.kmbRoutes = parsed;
+            idbCache.set("kmb_routes", parsed);
+          }
+          return parsed;
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+          return [];
+        }
       }
 
       async function fetchKmbStopDetail(stopId, stopMap, seq = 0, signal = null) {
@@ -1845,8 +2482,9 @@
       function renderStopCards(list) {
         const box = document.getElementById("bus-stops-container");
         clearEl(box);
+        box.setAttribute("aria-busy", "false");
         const q = state.mode === "nearby" ? state.routeFilter.trim().toUpperCase() : "";
-        let count = 0;
+        const blocks = [];
 
         for (const { stop, dist, etas } of list) {
           const map = new Map();
@@ -1860,7 +2498,6 @@
             map.get(k).etas.push(e);
           }
           if (map.size === 0) continue;
-          count += 1;
 
           const blk = makeEl("article", "stop-block");
           const bar = makeEl("div", "stop-bar");
@@ -1881,9 +2518,14 @@
             const pill = makeEl("button", "route-pill", g.route);
             pill.type = "button";
             pill.title = `查看 ${g.route} 時間軸`;
+            pill.setAttribute("aria-label", `查看路線 ${g.route}`);
             pill.addEventListener("click", () => {
               document.getElementById("route-filter").value = g.route;
               state.routeFilter = g.route;
+              syncClearSearchBtn();
+              state.expandedSections.clear();
+              state.shownSpecials.clear();
+              state.activeDirTab = null;
               lookupDirectRoute(g.route);
             });
             row.appendChild(pill);
@@ -1893,19 +2535,27 @@
             const rmkText = String(g.valid[0]?.raw?.rmk_tc || "").trim();
             if (g.valid.length > 0 && isScheduledRmk(rmkText)) {
               mid.appendChild(makeEl("span", "eta-note", "原定"));
+            } else if (g.valid.length === 0) {
+              const note = compactEmptyRmk(g.etas);
+              if (note) mid.appendChild(makeEl("span", "eta-note", note));
             }
             row.appendChild(mid);
-
             row.appendChild(renderEtaRight(g.valid));
             blk.appendChild(row);
           }
-
-          box.appendChild(blk);
+          blocks.push(blk);
         }
 
-        if (count === 0) {
-          box.appendChild(makeEl("div", "empty", q ? `附近暫無「${q}」，按 Enter 搜尋全港九巴 / 城巴路線` : `${state.locName} ${state.radius}m 內暫無九巴資料`));
+        if (blocks.length === 0) {
+          box.appendChild(makeEl("div", "empty", q ? `附近九巴站暫無「${q}」，按 Enter 搜尋全港九巴 / 龍運 / 城巴 / 嶼巴路線` : `${state.locName} ${state.radius}m 內暫無九巴站資料`));
+          return;
         }
+
+        // Balance desktop 2-column grid when odd count
+        if (blocks.length % 2 === 1) {
+          blocks[blocks.length - 1].classList.add("single-span");
+        }
+        blocks.forEach(b => box.appendChild(b));
       }
 
       async function ensureNlbRoutes(signal) {
@@ -1942,70 +2592,132 @@
         const matched = routes.filter(r => r.routeNo === route).slice(0, 2);
         if (matched.length === 0) return [];
 
-        const sections = [];
-        for (const r of matched) {
-          const stopRes = await fetchJsonSafe(
-            `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${encodeURIComponent(r.routeId)}`,
-            10000,
-            signal
-          ).catch(err => {
-            if (err && err.name === "AbortError") throw err;
-            return null;
-          });
-          const stops = Array.isArray(stopRes?.stops) ? stopRes.stops : [];
-          if (stops.length === 0) continue;
-          const parts = r.name_tc.split(">");
-          const destHint = parts.length > 1 ? parts[parts.length - 1].trim() : r.name_tc;
-          sections.push({
-            operator: "NLB",
-            routeId: r.routeId,
-            label: destHint ? `往 ${destHint}` : "嶼巴",
-            isDirLabel: true,
-            key: `NLB_${r.routeId}`,
-            list: stops.map((st, idx) => ({
-              seq: idx + 1,
-              stop: String(st.stopId || ""),
-              info: {
+        const sections = await Promise.all(
+          matched.map(async r => {
+            const stopRes = await fetchJsonSafe(
+              `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${encodeURIComponent(r.routeId)}`,
+              10000,
+              signal
+            ).catch(err => {
+              if (err && err.name === "AbortError") throw err;
+              return null;
+            });
+            const stops = Array.isArray(stopRes?.stops) ? stopRes.stops : [];
+            if (stops.length === 0) return null;
+            const parts = r.name_tc.split(">");
+            const destHint = parts.length > 1 ? parts[parts.length - 1].trim() : r.name_tc;
+            return {
+              operator: "NLB",
+              routeId: r.routeId,
+              label: destHint ? `往 ${destHint}` : "嶼巴",
+              isDirLabel: true,
+              key: `NLB_${r.routeId}`,
+              list: stops.map((st, idx) => ({
+                seq: idx + 1,
                 stop: String(st.stopId || ""),
-                name_tc: String(st.stopName_c || st.stopName_e || `第 ${idx + 1} 站`),
-                name_en: String(st.stopName_e || ""),
-                lat: safeNum(st.latitude, null),
-                lon: safeNum(st.longitude, null)
-              }
-            }))
-          });
-        }
-        return sections;
+                info: {
+                  stop: String(st.stopId || ""),
+                  name_tc: String(st.stopName_c || st.stopName_e || `第 ${idx + 1} 站`),
+                  name_en: String(st.stopName_e || ""),
+                  lat: safeNum(st.latitude, null),
+                  lon: safeNum(st.longitude, null)
+                }
+              }))
+            };
+          })
+        );
+        return sections.filter(Boolean);
       }
 
       function inferKmbOrLwb(route, etaList) {
         const hasLwb = etaList.some(x => String(x?.co || "").toUpperCase() === "LWB");
-        if (hasLwb || /^(A|E|S|NA|R)\d/.test(route)) return "龍運";
+        const hasKmb = etaList.some(x => String(x?.co || "").toUpperCase() === "KMB");
+        if (hasLwb && !hasKmb) return "龍運";
+        if (hasKmb && !hasLwb) return "九巴";
+        if (hasLwb) return "龍運";
         return "九巴";
       }
 
-      async function buildOperatorSections(operator, route, signal) {
-        const isCtb = operator === "CTB";
-        const base = isCtb
-          ? `https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(route)}`
-          : `https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${encodeURIComponent(route)}`;
+      async function buildKmbSections(route, signal) {
+        const routes = await ensureKmbRoutes(signal);
+        const matches = routes.filter(r => r.route === route);
+        let targets = [];
 
-        const [outRes, inRes] = await Promise.all([
-          fetchJsonSafe(isCtb ? `${base}/outbound` : `${base}/outbound/1`, 10000, signal).catch(err => {
+        if (matches.length > 0) {
+          targets = matches.slice(0, 4).map(m => ({
+            dir: m.bound === "O" ? "outbound" : "inbound",
+            dirCode: m.bound,
+            serviceType: m.service_type,
+            destHint: m.dest_tc
+          }));
+        } else {
+          targets = [
+            { dir: "outbound", dirCode: "O", serviceType: "1", destHint: "" },
+            { dir: "inbound", dirCode: "I", serviceType: "1", destHint: "" }
+          ];
+        }
+
+        const results = await Promise.all(
+          targets.map(async t => {
+            const url = `https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${encodeURIComponent(route)}/${t.dir}/${encodeURIComponent(t.serviceType)}`;
+            const res = await fetchJsonSafe(url, 10000, signal).catch(err => {
+              if (err && err.name === "AbortError") throw err;
+              return null;
+            });
+            const list = Array.isArray(res?.data) ? res.data : [];
+            if (list.length === 0) return null;
+            const labelBase = t.dirCode === "O" ? "去程" : "回程";
+            const label = t.serviceType !== "1" ? `${labelBase}（特別班）` : labelBase;
+            return {
+              operator: "KMB",
+              dirCode: t.dirCode,
+              serviceType: t.serviceType,
+              destHint: t.destHint,
+              label,
+              key: `KMB_${t.dir}_${t.serviceType}`,
+              list
+            };
+          })
+        );
+        return results.filter(Boolean);
+      }
+
+      async function fetchCtbRouteMeta(route, signal) {
+        const key = `ctb_route:${route}`;
+        const cached = await idbCache.get(key, STOP_CACHE_TTL_MS);
+        if (cached && typeof cached === "object") return cached;
+        try {
+          const r = await fetchJsonSafe(`https://rt.data.gov.hk/v2/transport/citybus/route/CTB/${encodeURIComponent(route)}`, 9000, signal);
+          const d = r?.data;
+          if (d && (d.orig_tc || d.dest_tc)) {
+            const info = { orig_tc: String(d.orig_tc || ""), dest_tc: String(d.dest_tc || "") };
+            idbCache.set(key, info);
+            return info;
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+        }
+        return { orig_tc: "", dest_tc: "" };
+      }
+
+      async function buildCtbSections(route, signal) {
+        const base = `https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(route)}`;
+        const [meta, outRes, inRes] = await Promise.all([
+          fetchCtbRouteMeta(route, signal),
+          fetchJsonSafe(`${base}/outbound`, 10000, signal).catch(err => {
             if (err && err.name === "AbortError") throw err;
             return null;
           }),
-          fetchJsonSafe(isCtb ? `${base}/inbound` : `${base}/inbound/1`, 10000, signal).catch(err => {
+          fetchJsonSafe(`${base}/inbound`, 10000, signal).catch(err => {
             if (err && err.name === "AbortError") throw err;
             return null;
           })
         ]);
-
         const outList = Array.isArray(outRes?.data) ? outRes.data : [];
         const inList = Array.isArray(inRes?.data) ? inRes.data : [];
         return [
-          { operator, dirCode: "O", label: "去程", key: `${operator}_outbound`, list: outList },
-          { operator, dirCode: "I", label: "回程", key: `${operator}_inbound`, list: inList }
+          { operator: "CTB", dirCode: "O", serviceType: "1", destHint: meta.dest_tc, label: "去程", key: "CTB_outbound", list: outList },
+          { operator: "CTB", dirCode: "I", serviceType: "1", destHint: meta.orig_tc, label: "回程", key: "CTB_inbound", list: inList }
         ].filter(s => s.list.length > 0);
       }
 
@@ -2021,6 +2733,11 @@
         routeAbortCtrl = new AbortController();
         const signal = routeAbortCtrl.signal;
 
+        if (state.activeRoute !== route) {
+          state.activeDirTab = null;
+          state.shownSpecials.clear();
+          state.expandedSections.clear();
+        }
         state.mode = "route";
         state.activeRoute = route;
         updateBusHeaderControls();
@@ -2030,66 +2747,69 @@
         const box = document.getElementById("bus-stops-container");
         meta.textContent = "查詢中…";
         if (!silent) {
-          clearEl(box);
-          box.appendChild(makeEl("div", "empty", `正在讀取 ${route} 即時資料…`));
+          renderSkeleton(box, 2, 5);
+        } else {
+          box.setAttribute("aria-busy", "true");
         }
 
         try {
           const [kmbSections, ctbSections, nlbSections] = await Promise.all([
-            buildOperatorSections("KMB", route, signal),
-            buildOperatorSections("CTB", route, signal),
+            buildKmbSections(route, signal),
+            buildCtbSections(route, signal),
             buildNlbSections(route, signal)
           ]);
           const allSections = [...kmbSections, ...ctbSections, ...nlbSections];
 
           if (allSections.length === 0) {
             meta.textContent = "無資料";
+            box.setAttribute("aria-busy", "false");
             clearEl(box);
             box.appendChild(makeEl("div", "empty", `找不到九巴、龍運、城巴或嶼巴路線「${route}」`));
             return;
           }
 
           const stopMap = new Map((state.kmbStops || []).map(s => [s.stop, s]));
-          const renderedBlocks = [];
-
           const usedOps = new Set();
-          for (const sec of allSections) {
-            const isCtb = sec.operator === "CTB";
-            const isNlb = sec.operator === "NLB";
-            const opCls = isCtb ? " ctb" : (isNlb ? " nlb" : "");
-            const isExpanded = state.expandedSections.has(sec.key);
 
-            const normalized = sec.list.map(x => {
-              const stopId = String(x.stop || "");
-              const seq = Number(x.seq) || 0;
-              const info = isNlb
-                ? x.info
-                : (isCtb ? (state.ctbStopMemCache.get(stopId) || null) : (stopMap.get(stopId) || null));
-              const dist = (info && info.lat !== null && info.lon !== null)
-                ? mathEngine.haversine(state.lat, state.lon, info.lat, info.lon)
-                : null;
-              return { seq, stopId, info, dist };
-            });
+          // Fetch all sections in parallel with bounded per-stop concurrency
+          const builtSections = await Promise.all(
+            allSections.map(async sec => {
+              const isCtb = sec.operator === "CTB";
+              const isNlb = sec.operator === "NLB";
+              const opCls = isCtb ? " ctb" : (isNlb ? " nlb" : "");
+              const isExpanded = state.expandedSections.has(sec.key);
 
-            let picked = normalized;
-            if (!isExpanded && normalized.length > 6) {
-              const withDist = normalized.filter(x => x.dist !== null);
-              if (withDist.length >= 4) {
-                picked = [...withDist].sort((a, b) => a.dist - b.dist).slice(0, 6);
+              const normalized = sec.list.map(x => {
+                const stopId = String(x.stop || "");
+                const seq = Number(x.seq) || 0;
+                const info = isNlb
+                  ? x.info
+                  : (isCtb ? (state.ctbStopMemCache.get(stopId) || null) : (stopMap.get(stopId) || null));
+                const dist = (info && info.lat !== null && info.lon !== null)
+                  ? mathEngine.haversine(state.lat, state.lon, info.lat, info.lon)
+                  : null;
+                return { seq, stopId, info, dist };
+              });
+
+              let picked = normalized;
+              if (!isExpanded && normalized.length > 6) {
+                const withDist = normalized.filter(x => x.dist !== null);
+                if (withDist.length >= 4) {
+                  picked = [...withDist].sort((a, b) => a.dist - b.dist).slice(0, 6);
+                } else {
+                  picked = [...normalized].sort((a, b) => a.seq - b.seq).slice(0, 6);
+                }
               } else {
-                picked = [...normalized].sort((a, b) => a.seq - b.seq).slice(0, 6);
+                picked = [...normalized].sort((a, b) => a.seq - b.seq);
               }
-            } else {
-              picked = [...normalized].sort((a, b) => a.seq - b.seq).slice(0, 45);
-            }
 
-            const enriched = await Promise.all(
-              picked.map(async p => {
+              const enriched = await mapWithConcurrency(picked, ETA_CONCURRENCY, async p => {
+                const svc = encodeURIComponent(sec.serviceType || "1");
                 const etaUrl = isNlb
                   ? `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=estimatedArrivals&routeId=${encodeURIComponent(sec.routeId)}&stopId=${encodeURIComponent(p.stopId)}&language=zh`
                   : (isCtb
                     ? `https://rt.data.gov.hk/v2/transport/citybus/eta/CTB/${encodeURIComponent(p.stopId)}/${encodeURIComponent(route)}`
-                    : `https://data.etabus.gov.hk/v1/transport/kmb/eta/${encodeURIComponent(p.stopId)}/${encodeURIComponent(route)}/1`);
+                    : `https://data.etabus.gov.hk/v1/transport/kmb/eta/${encodeURIComponent(p.stopId)}/${encodeURIComponent(route)}/${svc}`);
                 const [info, etaRes] = await Promise.all([
                   p.info
                     ? Promise.resolve(p.info)
@@ -2106,114 +2826,215 @@
                       dest_tc: sec.isDirLabel ? sec.label.replace(/^往\s*/, "") : ""
                     })) : [])
                   : (Array.isArray(etaRes?.data) ? etaRes.data : []);
-                const arr = (!isNlb && sec.dirCode)
-                  ? rawArr.filter(e => !e?.dir || String(e.dir).toUpperCase() === sec.dirCode)
+                const arr = (!isNlb)
+                  ? rawArr.filter(e => {
+                      if (sec.dirCode && e?.dir && String(e.dir).toUpperCase() !== sec.dirCode) return false;
+                      if (!isCtb && sec.serviceType && e?.service_type !== undefined && e?.service_type !== null && String(e.service_type) !== String(sec.serviceType)) return false;
+                      return true;
+                    })
                   : rawArr;
                 const dist = (info && info.lat !== null && info.lon !== null)
                   ? mathEngine.haversine(state.lat, state.lon, info.lat, info.lon)
                   : null;
                 return { seq: p.seq, info, dist, etas: arr };
-              })
-            );
-
-            enriched.sort((a, b) => a.seq - b.seq);
-            const firstEtas = enriched.flatMap(x => x.etas);
-            const opLabel = isNlb ? "嶼巴" : (isCtb ? "城巴" : inferKmbOrLwb(route, firstEtas));
-            usedOps.add(opLabel);
-            const firstDest = firstEtas.find(x => x?.dest_tc)?.dest_tc || "";
-
-            const blk = makeEl("article", "stop-block" + (allSections.length === 1 || isExpanded ? " single-span" : ""));
-            const bar = makeEl("div", "stop-bar");
-            const tag = makeEl("div", "dir-tag");
-            tag.appendChild(makeEl("span", "dir-route-mini" + opCls, route));
-            tag.appendChild(makeEl("span", "op-tag" + opCls, opLabel));
-            tag.appendChild(makeEl("span", "dir-dest-text", sec.isDirLabel ? sec.label : (firstDest ? `往 ${firstDest}` : sec.label)));
-            bar.appendChild(tag);
-            bar.appendChild(makeEl("div", "stop-dist", isNlb ? `${normalized.length}站` : `${sec.label} · ${normalized.length}站`));
-            blk.appendChild(bar);
-
-            let nearestSeq = null;
-            if (state.hasGps) {
-              let bestDist = Infinity;
-              for (const it of enriched) {
-                if (it.dist !== null && it.dist < bestDist) {
-                  bestDist = it.dist;
-                  nearestSeq = it.seq;
-                }
-              }
-            }
-
-            enriched.forEach((item, idx) => {
-              const isNearest = state.hasGps && nearestSeq !== null && item.seq === nearestSeq;
-              const cls = "eta-row timeline"
-                + (idx === 0 ? " first" : "")
-                + (idx === enriched.length - 1 ? " last" : "")
-                + (isNearest ? " nearest" : "");
-              const row = makeEl("div", cls);
-
-              const node = makeEl("div", "tl-node");
-              node.appendChild(makeEl("span", "tl-line"));
-              node.appendChild(makeEl("span", "tl-dot" + opCls));
-              row.appendChild(node);
-
-              const valid = sortValidEtas(item.etas);
-              const mid = makeEl("div", "eta-mid");
-              mid.appendChild(makeEl("div", "eta-dest", item.info.name_tc || item.info.name_en || `第 ${item.seq} 站`));
-              if (isNearest) {
-                mid.appendChild(makeEl("span", "nearest-pill", "最近"));
-              }
-              if (state.hasGps && item.dist !== null) {
-                mid.appendChild(makeEl("span", "eta-note", formatDist(item.dist)));
-              }
-              const firstRmk = String(valid[0]?.raw?.rmk_tc || "").trim();
-              if (valid.length > 0 && isScheduledRmk(firstRmk)) {
-                mid.appendChild(makeEl("span", "eta-note", "原定"));
-              } else if (valid.length === 0) {
-                const emptyNote = compactEmptyRmk(item.etas);
-                if (emptyNote) mid.appendChild(makeEl("span", "eta-note", emptyNote));
-              }
-              row.appendChild(mid);
-
-              row.appendChild(renderEtaRight(valid));
-              blk.appendChild(row);
-            });
-
-            if (normalized.length > 6) {
-              const expBtn = makeEl(
-                "button",
-                "expand-btn",
-                isExpanded ? "收合至最近站" : `展開全部 ${Math.min(normalized.length, 45)} 個站`
-              );
-              expBtn.type = "button";
-              expBtn.addEventListener("click", () => {
-                if (state.expandedSections.has(sec.key)) {
-                  state.expandedSections.delete(sec.key);
-                } else {
-                  state.expandedSections.add(sec.key);
-                }
-                lookupDirectRoute(route, { silent: false });
               });
-              blk.appendChild(expBtn);
-            }
 
-            renderedBlocks.push(blk);
-          }
+              enriched.sort((a, b) => a.seq - b.seq);
+              const firstEtas = enriched.flatMap(x => x.etas);
+              const opLabel = isNlb ? "嶼巴" : (isCtb ? "城巴" : inferKmbOrLwb(route, firstEtas));
+              usedOps.add(opLabel);
+              const firstDest = firstEtas.find(x => x?.dest_tc)?.dest_tc || sec.destHint || "";
+
+              const blk = makeEl("article", "stop-block" + (isExpanded ? " single-span" : ""));
+              const enrichedWithValid = enriched.map(item => ({
+                ...item,
+                valid: sortValidEtas(item.etas)
+              }));
+              const itemsWithEta = enrichedWithValid.filter(it => it.valid.length > 0);
+              const hasAnyEta = itemsWithEta.length > 0;
+              const allScheduled = hasAnyEta && itemsWithEta.every(it => isScheduledRmk(String(it.valid[0]?.raw?.rmk_tc || "").trim()));
+              const isSpecial = !isNlb && String(sec.serviceType || "1") !== "1";
+              const displayTitle = sec.isDirLabel ? sec.label : (firstDest ? `往 ${firstDest}` : sec.label);
+
+              const bar = makeEl("div", "stop-bar");
+              const tag = makeEl("div", "dir-tag");
+              tag.appendChild(makeEl("span", "op-tag" + opCls, opLabel));
+              tag.appendChild(makeEl("span", "dir-dest-text", displayTitle));
+              if (allScheduled) tag.appendChild(makeEl("span", "sched-badge", "原定"));
+              bar.appendChild(tag);
+              const metaRight = (!isNlb && !firstDest)
+                ? `${normalized.length}站`
+                : (isNlb ? `${normalized.length}站` : `${sec.label} · ${normalized.length}站`);
+              bar.appendChild(makeEl("div", "stop-dist", metaRight));
+              blk.appendChild(bar);
+
+              if (!hasAnyEta) {
+                blk.appendChild(makeEl("div", "no-eta-banner", "暫無即時班次 · 可能已過尾班或非服務時間"));
+              }
+
+              let nearestSeq = null;
+              if (state.hasGps) {
+                let bestDist = Infinity;
+                for (const it of enriched) {
+                  if (it.dist !== null && it.dist < bestDist) {
+                    bestDist = it.dist;
+                    nearestSeq = it.seq;
+                  }
+                }
+              }
+
+              enrichedWithValid.forEach((item, idx) => {
+                const isNearest = state.hasGps && nearestSeq !== null && item.seq === nearestSeq;
+                const cls = "eta-row timeline"
+                  + (idx === 0 ? " first" : "")
+                  + (idx === enrichedWithValid.length - 1 ? " last" : "")
+                  + (isNearest ? " nearest" : "");
+                const row = makeEl("div", cls);
+
+                const node = makeEl("div", "tl-node");
+                node.appendChild(makeEl("span", "tl-line"));
+                node.appendChild(makeEl("span", "tl-dot" + opCls));
+                row.appendChild(node);
+
+                const valid = item.valid;
+                const mid = makeEl("div", "eta-mid");
+                mid.appendChild(makeEl("div", "eta-dest", item.info.name_tc || item.info.name_en || `第 ${item.seq} 站`));
+                if (isNearest) mid.appendChild(makeEl("span", "nearest-pill", "最近"));
+                if (state.hasGps && item.dist !== null) mid.appendChild(makeEl("span", "eta-note", formatDist(item.dist)));
+
+                const firstRmk = String(valid[0]?.raw?.rmk_tc || "").trim();
+                if (!allScheduled && valid.length > 0 && isScheduledRmk(firstRmk)) {
+                  mid.appendChild(makeEl("span", "eta-note", "原定"));
+                } else if (valid.length === 0) {
+                  const emptyNote = compactEmptyRmk(item.etas);
+                  if (emptyNote) mid.appendChild(makeEl("span", "eta-note", emptyNote));
+                }
+                row.appendChild(mid);
+                row.appendChild(renderEtaRight(valid));
+                blk.appendChild(row);
+              });
+
+              if (normalized.length > 6) {
+                const expBtn = makeEl(
+                  "button",
+                  "expand-btn",
+                  isExpanded ? "收合至最近 6 站" : `展開全部 ${normalized.length} 個站`
+                );
+                expBtn.type = "button";
+                expBtn.addEventListener("click", () => {
+                  if (state.expandedSections.has(sec.key)) {
+                    state.expandedSections.delete(sec.key);
+                  } else {
+                    state.expandedSections.add(sec.key);
+                  }
+                  lookupDirectRoute(route, { silent: false });
+                });
+                blk.appendChild(expBtn);
+              }
+              return {
+                key: sec.key,
+                blk,
+                isExpanded,
+                isSpecial,
+                hasAnyEta,
+                stopCount: normalized.length,
+                tabLabel: (isSpecial ? `特別·${displayTitle}` : displayTitle),
+                opLabel
+              };
+            })
+          );
 
           if (signal.aborted) return;
-          clearEl(box);
-          for (const blk of renderedBlocks) box.appendChild(blk);
 
+          const mainSections = builtSections.filter(x => !x.isSpecial || x.hasAnyEta || state.shownSpecials.has(x.key));
+          const hiddenSpecials = builtSections.filter(x => x.isSpecial && !x.hasAnyEta && !state.shownSpecials.has(x.key));
+
+          const renderRouteView = () => {
+            clearEl(box);
+            box.setAttribute("aria-busy", "false");
+
+            if (mainSections.length > 1) {
+              const isMobile = window.innerWidth < 860;
+              if (!state.activeDirTab || (state.activeDirTab !== "all" && !mainSections.some(s => s.key === state.activeDirTab))) {
+                state.activeDirTab = isMobile ? mainSections[0].key : "all";
+              }
+              const tabs = makeEl("div", "dir-tabs");
+              tabs.setAttribute("role", "tablist");
+              tabs.setAttribute("aria-label", "切換方向");
+
+              const allTab = makeEl("button", "dir-tab" + (state.activeDirTab === "all" ? " active" : ""), "全部");
+              allTab.type = "button";
+              allTab.setAttribute("role", "tab");
+              allTab.setAttribute("aria-selected", String(state.activeDirTab === "all"));
+              allTab.addEventListener("click", () => {
+                state.activeDirTab = "all";
+                renderRouteView();
+              });
+              tabs.appendChild(allTab);
+
+              for (const sec of mainSections) {
+                const active = state.activeDirTab === sec.key;
+                const label = usedOps.size > 1 ? `${sec.opLabel} ${sec.tabLabel}` : sec.tabLabel;
+                const tab = makeEl("button", "dir-tab" + (active ? " active" : "") + (sec.isSpecial ? " special" : ""), label);
+                tab.type = "button";
+                tab.setAttribute("role", "tab");
+                tab.setAttribute("aria-selected", String(active));
+                tab.addEventListener("click", () => {
+                  state.activeDirTab = sec.key;
+                  renderRouteView();
+                });
+                tabs.appendChild(tab);
+              }
+              box.appendChild(tabs);
+            } else {
+              state.activeDirTab = "all";
+            }
+
+            const visible = (state.activeDirTab === "all" || mainSections.length <= 1)
+              ? mainSections
+              : mainSections.filter(s => s.key === state.activeDirTab);
+
+            visible.forEach(s => s.blk.classList.remove("single-span"));
+            const compact = visible.filter(x => !x.isExpanded);
+            visible.forEach(x => { if (x.isExpanded) x.blk.classList.add("single-span"); });
+            if (visible.length === 1 || compact.length % 2 === 1) {
+              if (visible.length === 1) {
+                visible[0].blk.classList.add("single-span");
+              } else {
+                compact[compact.length - 1].blk.classList.add("single-span");
+              }
+            }
+            for (const item of visible) box.appendChild(item.blk);
+
+            for (const sp of hiddenSpecials) {
+              const toggleBtn = makeEl(
+                "button",
+                "special-toggle-bar",
+                `顯示特別班（${sp.tabLabel.replace(/^特別·/, "")} · ${sp.stopCount}站 · 暫無即時班次）`
+              );
+              toggleBtn.type = "button";
+              toggleBtn.addEventListener("click", () => {
+                state.shownSpecials.add(sp.key);
+                state.activeDirTab = sp.key;
+                lookupDirectRoute(route, { silent: true });
+              });
+              box.appendChild(toggleBtn);
+            }
+          };
+
+          renderRouteView();
           meta.textContent = Array.from(usedOps).join(" / ");
         } catch (err) {
           if (err && err.name === "AbortError") return;
           const reason = err && err.message ? err.message : "網絡錯誤";
           meta.textContent = "查詢失敗";
+          box.setAttribute("aria-busy", "false");
           clearEl(box);
           box.appendChild(makeEl("div", "empty", `未能查詢路線 ${route}（${reason}）`));
         }
       }
 
-      async function fetchNearbyBuses() {
+      async function fetchNearbyBuses(silent = false) {
         if (nearbyAbortCtrl) nearbyAbortCtrl.abort();
         nearbyAbortCtrl = new AbortController();
         const signal = nearbyAbortCtrl.signal;
@@ -2221,6 +3042,7 @@
         const meta = document.getElementById("bus-status-text");
         const box = document.getElementById("bus-stops-container");
         meta.textContent = "";
+        if (!silent && !state.lastBusResults) renderSkeleton(box, 2, 4);
 
         try {
           const stops = await ensureKmbStops(signal);
@@ -2236,22 +3058,21 @@
 
           if (picked.length === 0) {
             meta.textContent = `${state.locName} · 0站`;
+            box.setAttribute("aria-busy", "false");
             clearEl(box);
-            box.appendChild(makeEl("div", "empty", `${state.radius}m 內無九巴站，可放大範圍或直接搜尋路線`));
+            box.appendChild(makeEl("div", "empty", `${state.radius}m 內無九巴站，可放大範圍或直接搜尋九巴 / 城巴 / 嶼巴路線`));
             return;
           }
 
-          const results = await Promise.all(
-            picked.map(async item => {
-              try {
-                const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(item.stop.stop)}`, 9000, signal);
-                return { stop: item.stop, dist: item.dist, etas: Array.isArray(r?.data) ? r.data : [] };
-              } catch (err) {
-                if (err && err.name === "AbortError") throw err;
-                return { stop: item.stop, dist: item.dist, etas: [] };
-              }
-            })
-          );
+          const results = await mapWithConcurrency(picked, ETA_CONCURRENCY, async item => {
+            try {
+              const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(item.stop.stop)}`, 9000, signal);
+              return { stop: item.stop, dist: item.dist, etas: Array.isArray(r?.data) ? r.data : [] };
+            } catch (err) {
+              if (err && err.name === "AbortError") throw err;
+              return { stop: item.stop, dist: item.dist, etas: [] };
+            }
+          });
 
           if (signal.aborted) return;
           state.lastBusResults = results;
@@ -2261,30 +3082,65 @@
           if (err && err.name === "AbortError") return;
           const reason = err && err.message ? err.message : "網絡錯誤";
           meta.textContent = "未能連線";
+          box.setAttribute("aria-busy", "false");
           clearEl(box);
-          box.appendChild(makeEl("div", "empty", `未能載入附近車站（${reason}），可直接輸入路線號碼搜尋`));
+          box.appendChild(makeEl("div", "empty", `未能載入附近九巴站（${reason}），可直接輸入路線號碼搜尋`));
         }
       }
 
       /* =====================================================================
-       * 9. EVENTS & BOOT
+       * 10. EVENTS & BOOT
        * ===================================================================== */
       async function refreshAll(toast) {
-        state.countdown = 60;
+        state.countdown = REFRESH_INTERVAL_SEC;
+        state.lastRefreshMs = Date.now();
         const busTask = (state.mode === "route" && state.activeRoute)
           ? lookupDirectRoute(state.activeRoute, { silent: true })
-          : fetchNearbyBuses();
-        await Promise.all([fetchHko(), fetchAqhi(), busTask]);
-        document.getElementById("sync-status").textContent = `更新 ${fmtTime.format(new Date()).slice(0, 5)}`;
-        if (toast) showToast("已更新");
+          : fetchNearbyBuses(true);
+        const [hkoOk] = await Promise.all([fetchHko(), fetchAqhi(), busTask]);
+
+        const syncEl = document.getElementById("sync-status");
+        if (hkoOk) {
+          syncEl.textContent = `更新 ${state.lastHkoSuccessTime}`;
+          syncEl.className = "";
+        } else if (state.lastHkoSuccessTime) {
+          syncEl.textContent = `暫未能更新（顯示 ${state.lastHkoSuccessTime}）`;
+          syncEl.className = "stale";
+        } else {
+          syncEl.textContent = "暫未能更新";
+          syncEl.className = "stale";
+        }
+
+        if (toast) showToast(hkoOk ? "已更新" : "部分數據暫未能更新");
       }
 
       function bind() {
         document.getElementById("btn-refresh").addEventListener("click", () => refreshAll(true));
         document.getElementById("btn-back").addEventListener("click", exitRouteMode);
 
+        document.getElementById("btn-theme").addEventListener("click", () => {
+          const next = THEME_ORDER[(THEME_ORDER.indexOf(state.theme) + 1) % THEME_ORDER.length];
+          state.theme = next;
+          savePrefs({ theme: next });
+          applyTheme(next);
+          showToast(THEME_META[next].title);
+        });
+
         document.getElementById("btn-pin").addEventListener("click", () => {
           if (state.activeRoute) toggleFavorite(state.activeRoute);
+        });
+
+        document.getElementById("btn-clear-search").addEventListener("click", () => {
+          const input = document.getElementById("route-filter");
+          input.value = "";
+          state.routeFilter = "";
+          syncClearSearchBtn();
+          if (state.mode === "route") {
+            exitRouteMode();
+          } else if (Array.isArray(state.lastBusResults)) {
+            renderStopCards(state.lastBusResults);
+          }
+          input.focus();
         });
 
         document.getElementById("radius-seg").querySelectorAll(".seg-btn").forEach(btn => {
@@ -2294,19 +3150,19 @@
             state.radius = r;
             savePrefs({ radius: r });
             updateBusHeaderControls();
-            fetchNearbyBuses();
+            fetchNearbyBuses(false);
           });
         });
 
         document.getElementById("station-select").addEventListener("change", e => {
           state.station = e.target.value;
+          const lbl = document.getElementById("station-label");
+          if (lbl) lbl.textContent = state.station;
           savePrefs({ station: state.station });
           const temps = Array.isArray(state.weatherData?.temperature?.data) ? state.weatherData.temperature.data : [];
           const hit = temps.find(x => x.place === state.station);
-          if (hit) {
-            state.tempC = safeNum(hit.value, state.tempC);
-            renderWeatherMetrics();
-          }
+          state.tempC = hit ? safeNum(hit.value, null) : null;
+          renderWeatherMetrics();
           fetchAqhi();
         });
 
@@ -2314,11 +3170,14 @@
           e.preventDefault();
           const val = document.getElementById("route-filter").value;
           state.expandedSections.clear();
+          state.shownSpecials.clear();
+          state.activeDirTab = null;
           lookupDirectRoute(val);
         });
 
         document.getElementById("route-filter").addEventListener("input", e => {
           state.routeFilter = e.target.value;
+          syncClearSearchBtn();
           if (!state.routeFilter.trim() && state.mode === "route") {
             exitRouteMode();
             return;
@@ -2339,8 +3198,14 @@
           navigator.geolocation.getCurrentPosition(
             pos => {
               btn.disabled = false;
-              state.lat = pos.coords.latitude;
-              state.lon = pos.coords.longitude;
+              const lat = pos.coords.latitude;
+              const lon = pos.coords.longitude;
+              if (lat < HK_BOUNDS.minLat || lat > HK_BOUNDS.maxLat || lon < HK_BOUNDS.minLon || lon > HK_BOUNDS.maxLon) {
+                showToast("偵測位置不在香港範圍內");
+                return;
+              }
+              state.lat = lat;
+              state.lon = lon;
               state.locName = "目前位置";
               state.hasGps = true;
               savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName });
@@ -2348,7 +3213,7 @@
               if (state.mode === "route" && state.activeRoute) {
                 lookupDirectRoute(state.activeRoute, { silent: false });
               } else {
-                fetchNearbyBuses();
+                fetchNearbyBuses(false);
               }
             },
             err => {
@@ -2369,14 +3234,31 @@
             { enableHighAccuracy: false, timeout: 15000, maximumAge: 120000 }
           );
         });
+
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && Date.now() - state.lastRefreshMs >= REFRESH_INTERVAL_SEC * 1000) {
+            refreshAll(false);
+          }
+        });
+
+        if (window.matchMedia) {
+          const mq = window.matchMedia("(prefers-color-scheme: dark)");
+          const onChange = () => { if (state.theme === "auto") applyTheme("auto"); };
+          if (mq.addEventListener) mq.addEventListener("change", onChange);
+        }
       }
 
       async function boot() {
+        applyTheme(state.theme);
+        const initLbl = document.getElementById("station-label");
+        if (initLbl) initLbl.textContent = state.station;
         updateBusHeaderControls();
         renderFavoritesStrip();
+        syncClearSearchBtn();
         bind();
         tickClock();
         setInterval(tickClock, 1000);
+        renderSkeleton(document.getElementById("bus-stops-container"), 2, 4);
         if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
           navigator.serviceWorker.register("./sw.js").catch(() => {});
         }
