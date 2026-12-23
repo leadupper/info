@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://data.weather.gov.hk https://data.etabus.gov.hk https://rt.data.gov.hk https://static.data.gov.hk https://www.aqhi.gov.hk; base-uri 'none'; form-action 'none';">
   <meta name="referrer" content="no-referrer">
   <title>香港即時資訊</title>
   <meta name="theme-color" content="#f4f6fa" id="meta-theme-color">
@@ -147,15 +146,23 @@
       padding: 0;
       min-height: 100%;
       font-family: var(--font);
-      background:
-        radial-gradient(1200px 600px at 10% -10%, var(--bg-grad-1) 0%, transparent 60%),
-        radial-gradient(1000px 550px at 95% 0%, var(--bg-grad-2) 0%, transparent 58%),
-        var(--bg);
-      background-attachment: fixed;
+      background-color: var(--bg);
       color: var(--fg);
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, var(--bg-grad-1) 0%, transparent 60%),
+        radial-gradient(1000px 550px at 95% 0%, var(--bg-grad-2) 0%, transparent 58%),
+        var(--bg);
     }
 
     :focus-visible {
@@ -166,7 +173,7 @@
     .shell {
       max-width: 1080px;
       margin: 0 auto;
-      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      padding: max(16px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(26px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
 
     .topbar {
@@ -322,7 +329,12 @@
     }
 
     .dir-tab.special {
-      opacity: 0.85;
+      opacity: 0.82;
+    }
+
+    .dir-tab.no-eta:not(.active) {
+      opacity: 0.52;
+      border-style: dashed;
     }
 
     .sched-badge {
@@ -397,11 +409,16 @@
 
     .layout {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 14px;
     }
 
+    .layout > * {
+      min-width: 0;
+    }
+
     .hero {
+      min-width: 0;
       background: var(--surface);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -615,6 +632,250 @@
       white-space: nowrap;
     }
 
+    .wx-forecast {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      font-size: 0.74rem;
+      line-height: 1.48;
+      color: var(--fg-2);
+      cursor: pointer;
+    }
+
+    .wx-forecast strong {
+      color: var(--fg);
+      font-weight: 700;
+    }
+
+    .wx-forecast.collapsed {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 6px 10px;
+    }
+
+    .wx-forecast-hint {
+      color: var(--accent-fg);
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .p2p-maps-link {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--accent-fg);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 650;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .p2p-maps-link:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .transfer-card {
+      width: 100%;
+      border-top: 1px solid var(--line);
+      background: var(--surface-solid);
+      padding: 11px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: background 0.14s ease;
+    }
+
+    .transfer-card:hover {
+      background: var(--surface-subtle);
+    }
+
+    .transfer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .transfer-legs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .transfer-arrow {
+      font-size: 0.72rem;
+      color: var(--fg-3);
+      font-weight: 700;
+    }
+
+    .transfer-mid-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--fg-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 140px;
+    }
+
+    .transfer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--fg-3);
+      flex-wrap: wrap;
+    }
+
+    .transfer-route-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .transfer-route-btn:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .transfer-eta-btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--accent-fg);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .transfer-eta-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .transfer-eta-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .transfer-leg2-eta {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ok);
+    }
+
+    .p2p-toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .p2p-input {
+      padding-right: 32px !important;
+    }
+
+    .p2p-clear {
+      appearance: none;
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--seg-bg);
+      color: var(--fg-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+
+    .p2p-clear:hover { color: var(--fg); }
+
+    .p2p-load-btn {
+      appearance: none;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-subtle);
+      color: var(--accent-fg);
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 650;
+      padding: 3px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .p2p-load-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .p2p-load-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .fav-chip.p2p-fav {
+      border-color: rgba(2, 132, 199, 0.35);
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+    }
+
+    .fav-chip.p2p-fav.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .stop-more-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface-subtle);
+      color: var(--accent-fg);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .stop-more-btn:hover { background: var(--accent-soft); }
+
     .warn-row {
       display: flex;
       align-items: center;
@@ -649,6 +910,7 @@
 
     /* Bus section */
     .bus-panel {
+      min-width: 0;
       background: var(--surface);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -870,6 +1132,376 @@
     }
 
     .gps-btn svg { width: 16px; height: 16px; }
+
+    .search-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .search-mode-hint {
+      font-size: 0.7rem;
+      color: var(--fg-3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .place-results {
+      margin-top: 8px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface-solid);
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .place-item {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--fg);
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .place-item:last-child { border-bottom: none; }
+    .place-item:hover { background: var(--accent-soft); }
+
+    .place-item-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .place-item-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .place-item-sub {
+      font-size: 0.72rem;
+      color: var(--fg-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .place-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .place-tag.stop {
+      background: var(--kmb-soft);
+      color: var(--kmb-soft-fg);
+    }
+
+    .place-empty {
+      padding: 14px 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--fg-3);
+    }
+
+    .p2p-form {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .p2p-inputs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 34px;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .p2p-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .p2p-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .p2p-dot {
+      position: absolute;
+      left: 11px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      pointer-events: none;
+    }
+
+    .p2p-dot.to {
+      background: var(--accent);
+    }
+
+    .p2p-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 28px;
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      -webkit-appearance: none;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .p2p-input:focus {
+      background: var(--surface-solid);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .p2p-swap-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--fg-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .p2p-swap-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .p2p-swap-btn svg { width: 15px; height: 15px; }
+
+    .p2p-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .p2p-submit {
+      appearance: none;
+      flex: 1;
+      height: 34px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .p2p-submit:hover { filter: brightness(1.06); }
+    .p2p-submit:active { transform: scale(0.98); }
+
+    .p2p-chip-btn {
+      appearance: none;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--fg-2);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .p2p-chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      background: var(--accent-soft);
+    }
+
+    .p2p-stops-pill {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--ok-soft);
+      color: var(--ok);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .p2p-eta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p2p-meta-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .p2p-dist-pill {
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--accent-fg);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p2p-toolbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .p2p-filter-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-solid);
+      color: var(--fg-2);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 650;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .p2p-filter-pill:hover {
+      border-color: var(--accent);
+      color: var(--fg);
+    }
+
+    .p2p-filter-pill.active {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .p2p-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .p2p-empty-sub {
+      padding: 20px 16px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--fg-3);
+      line-height: 1.55;
+      background: var(--surface-solid);
+      border-top: 1px solid var(--line);
+    }
+
+    .place-route-card {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface-solid);
+      color: var(--fg);
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 62px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .place-route-card:hover {
+      background: var(--accent-soft);
+    }
+
+    .place-route-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .place-route-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .place-route-sub {
+      font-size: 0.72rem;
+      color: var(--fg-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     /* Stops & ETAs */
     .stops-wrap {
@@ -1335,7 +1967,7 @@
             <div class="stat-v" id="uv-val">--</div>
           </div>
           <div class="stat-item">
-            <div class="stat-k">分區雨量</div>
+            <div class="stat-k">分區雨量 <span id="rain-tag" class="stat-subtag" hidden></span></div>
             <div class="stat-v" id="rain-val">--</div>
           </div>
         </div>
@@ -1347,6 +1979,7 @@
           </div>
         </div>
         <div id="warning-detail" class="warn-detail" hidden></div>
+        <div id="wx-forecast" class="wx-forecast" hidden></div>
 
         <div class="hero-foot">
           <span id="day-phase-text">--</span>
@@ -1382,13 +2015,21 @@
             </div>
           </div>
 
+          <div class="search-mode-bar">
+            <div id="search-mode-seg" class="seg-group" role="group" aria-label="搜尋模式">
+              <button class="seg-btn active" type="button" data-search-mode="auto">路線 / 附近</button>
+              <button class="seg-btn" type="button" data-search-mode="p2p">點對點</button>
+            </div>
+            <span id="search-mode-hint" class="search-mode-hint">輸入路線號或香港地點</span>
+          </div>
+
           <form id="bus-search-form" class="search-row" action="#" autocomplete="off">
             <div class="search-box">
               <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7"/>
                 <path d="m20 20-3.5-3.5"/>
               </svg>
-              <input id="route-filter" class="search-input" type="search" placeholder="搜尋九巴 / 龍運 / 城巴 / 嶼巴路線，如 170、A31、3M" aria-label="搜尋巴士路線" maxlength="12" enterkeyhint="search">
+              <input id="route-filter" class="search-input" type="search" placeholder="搜尋路線或地點，如 170、銅鑼灣、機場" aria-label="搜尋巴士路線或地點" maxlength="40" enterkeyhint="search">
               <button id="btn-clear-search" class="search-clear" type="button" hidden aria-label="清除搜尋">×</button>
             </div>
             <button id="btn-gps" class="gps-btn" type="button" aria-label="定位附近巴士" title="定位附近巴士">
@@ -1400,6 +2041,36 @@
             </button>
           </form>
 
+          <form id="p2p-form" class="p2p-form" action="#" autocomplete="off" hidden>
+            <div class="p2p-inputs">
+              <div class="p2p-stack">
+                <div class="p2p-field">
+                  <span class="p2p-dot" aria-hidden="true"></span>
+                  <input id="p2p-from" class="p2p-input" type="search" placeholder="出發地（如 旺角、目前位置）" aria-label="出發地" maxlength="40">
+                  <button id="btn-p2p-clear-from" class="p2p-clear" type="button" hidden aria-label="清除出發地">×</button>
+                </div>
+                <div class="p2p-field">
+                  <span class="p2p-dot to" aria-hidden="true"></span>
+                  <input id="p2p-to" class="p2p-input" type="search" placeholder="目的地（如 銅鑼灣、沙田、機場）" aria-label="目的地" maxlength="40" enterkeyhint="search">
+                  <button id="btn-p2p-clear-to" class="p2p-clear" type="button" hidden aria-label="清除目的地">×</button>
+                </div>
+              </div>
+              <button id="btn-p2p-swap" class="p2p-swap-btn" type="button" aria-label="互換出發地與目的地" title="互換">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7 4-4 4 4 4"/>
+                  <path d="M3 8h13"/>
+                  <path d="m17 20 4-4-4-4"/>
+                  <path d="M21 16H8"/>
+                </svg>
+              </button>
+            </div>
+            <div class="p2p-actions">
+              <button id="btn-p2p-use-loc" class="p2p-chip-btn" type="button">使用目前位置</button>
+              <button id="btn-p2p-submit" class="p2p-submit" type="submit">搜尋直達巴士</button>
+            </div>
+          </form>
+
+          <div id="place-results" class="place-results" hidden aria-label="地點搜尋結果"></div>
           <div id="preset-strip" class="preset-strip" hidden aria-label="已收藏路線"></div>
         </div>
 
@@ -1409,7 +2080,7 @@
 
     <footer class="footer">
       只使用官方開放數據：香港天文台 · 環保署 · data.gov.hk（九巴 / 龍運 · 城巴 · 嶼巴）<br>
-      附近車站清單暫以九巴官方全站座標顯示；搜尋欄支援九巴、龍運、城巴及嶼巴路線。
+      「點對點」支援九巴／龍運直達及同站 1 次轉車配對，並列出城巴及嶼巴總站往來路線。
     </footer>
   </div>
 
@@ -1428,11 +2099,18 @@
         "data.etabus.gov.hk",
         "rt.data.gov.hk",
         "static.data.gov.hk",
-        "www.aqhi.gov.hk"
+        "www.aqhi.gov.hk",
+        "www.map.gov.hk"
       ]);
       const HK_BOUNDS = { minLat: 22.1, maxLat: 22.6, minLon: 113.8, maxLon: 114.5 };
-      const STOP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-      const REFRESH_INTERVAL_SEC = 60;
+      const STOP_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+      const HKO_TTL_MS = 5 * 60 * 1000;
+      const AQHI_TTL_MS = 30 * 60 * 1000;
+      const AQHI_RSS_BLOCK_MS = 6 * 60 * 60 * 1000;
+      const FLW_TTL_MS = 60 * 60 * 1000;
+      const REFRESH_INTERVAL_SEC = 90;
+      const NEARBY_STOP_CAP = 4;
+      const P2P_AUTO_ETA_STOP_CAP = 6;
       const ETA_CONCURRENCY = 6;
 
       function clampHkCoord(v, min, max, fallback) {
@@ -1625,6 +2303,7 @@
         const DB_NAME = "hk_live_cache_v2";
         const STORE = "kv";
         let dbPromise = null;
+        let writeWarned = false;
 
         function openDb() {
           if (dbPromise) return dbPromise;
@@ -1673,7 +2352,13 @@
               const tx = db.transaction(STORE, "readwrite");
               tx.objectStore(STORE).put({ ts: Date.now(), val }, key);
               tx.oncomplete = () => resolve();
-              tx.onerror = () => resolve();
+              tx.onerror = () => {
+                if (!writeWarned) {
+                  writeWarned = true;
+                  showToast("瀏覽器限制離線快取，站表可能需重新下載");
+                }
+                resolve();
+              };
             } catch {
               resolve();
             }
@@ -1707,6 +2392,51 @@
             const r = Math.max(0, Math.min(100, rh)) / 100;
             const e = r * 6.105 * Math.exp((17.27 * t) / (237.7 + t));
             return t + 0.33 * e - 5.05;
+          },
+          hk80ToWgs84(e, n) {
+            const a = 6378388.0;
+            const f = 1.0 / 297.0;
+            const e2 = 2 * f - f * f;
+            const e4 = e2 * e2;
+            const e6 = e4 * e2;
+            const m0 = 1.0;
+            const n0 = 819069.80;
+            const e0 = 836694.05;
+            const phi0 = (22.0 + 18.0 / 60.0 + 43.68 / 3600.0) * D2R;
+            const lam0 = (114.0 + 10.0 / 60.0 + 42.80 / 3600.0) * D2R;
+
+            const A0 = 1.0 - e2 / 4.0 - 3.0 * e4 / 64.0 - 5.0 * e6 / 256.0;
+            const A2 = (3.0 / 8.0) * (e2 + e4 / 4.0 + 15.0 * e6 / 128.0);
+            const A4 = (15.0 / 256.0) * (e4 + 3.0 * e6 / 4.0);
+            const A6 = (35.0 / 3072.0) * e6;
+            const arc = phi => a * (A0 * phi - A2 * Math.sin(2 * phi) + A4 * Math.sin(4 * phi) - A6 * Math.sin(6 * phi));
+
+            const M = arc(phi0) + (n - n0) / m0;
+            let phiP = M / (a * A0);
+            for (let i = 0; i < 8; i++) {
+              const diff = M - arc(phiP);
+              const dM = a * (A0 - 2 * A2 * Math.cos(2 * phiP) + 4 * A4 * Math.cos(4 * phiP) - 6 * A6 * Math.cos(6 * phiP));
+              phiP += diff / dM;
+            }
+
+            const sinp = Math.sin(phiP);
+            const cosp = Math.cos(phiP);
+            const tanp = Math.tan(phiP);
+            const sin2 = sinp * sinp;
+            const nu = a / Math.sqrt(1.0 - e2 * sin2);
+            const rho = (a * (1.0 - e2)) / Math.pow(1.0 - e2 * sin2, 1.5);
+            const psi = nu / rho;
+            const t2 = tanp * tanp;
+            const de = (e - e0) / m0;
+            const x = de / nu;
+
+            const hkLat = phiP - (tanp / (m0 * rho)) * (de * x / 2.0) + (tanp / (m0 * rho)) * (de * (x ** 3) / 24.0) * (-4 * psi * psi + 9 * psi * (1 - t2) + 12 * t2);
+            const hkLon = lam0 + (x / cosp) - ((x ** 3) / (6.0 * cosp)) * (psi + 2 * t2) + ((x ** 5) / (120.0 * cosp)) * (-4 * (psi ** 3) * (1 - 6 * t2) + psi * psi * (9 - 68 * t2) + 72 * psi * t2 + 24 * t2 * t2);
+
+            return {
+              lat: (hkLat * 180 / Math.PI) - (5.5 / 3600.0),
+              lon: (hkLon * 180 / Math.PI) + (8.8 / 3600.0)
+            };
           }
         };
       })();
@@ -1726,18 +2456,45 @@
         favorites: Array.isArray(prefs.favorites)
           ? prefs.favorites.filter(x => typeof x === "string" && /^[A-Z0-9]{1,8}$/i.test(x.trim())).map(x => x.trim().toUpperCase()).slice(0, 10)
           : [],
+        favoriteTrips: Array.isArray(prefs.favoriteTrips)
+          ? prefs.favoriteTrips.filter(t => t && typeof t.from === "string" && typeof t.to === "string" && t.from.trim() && t.to.trim()).slice(0, 6)
+          : [],
         mode: "nearby",
+        searchMode: "auto",
         activeRoute: "",
         expandedSections: new Set(),
         shownSpecials: new Set(),
         activeDirTab: null,
         routeFilter: "",
+        ctbAllRoutes: null,
+        lastPlaceQuery: "",
+        p2pFrom: "",
+        p2pTo: "",
+        p2pOnlyLive: false,
+        p2pSort: "eta",
+        p2pShowTransfers: false,
+        p2pLastData: null,
+        p2pEtaLoadedStopIds: new Set(),
+        expandedNearbyStops: new Set(),
+        kmbRouteStopIndex: null,
+        kmbRouteStopsMap: null,
+        forecastExpanded: window.innerWidth >= 860,
         tempC: null,
         rh: null,
         humPlace: "",
         uvIndex: null,
+        uvDesc: "",
         rainMax: null,
         rainPlace: "",
+        rainList: [],
+        rainIsLocal: false,
+        flwSummary: "",
+        lastFlwFetchMs: 0,
+        lastHkoFetchMs: 0,
+        lastAqhiFetchMs: 0,
+        lastAqhiKey: "",
+        aqhiRssBlockedUntil: 0,
+        routeCache: null,
         hourFloat: null,
         weatherData: null,
         lastHkoSuccessTime: null,
@@ -1745,6 +2502,7 @@
         activeWarnKey: null,
         kmbStops: null,
         kmbRoutes: null,
+        kmbStopMemCache: new Map(),
         ctbStopMemCache: new Map(),
         nlbRoutes: null,
         lastBusResults: null,
@@ -1753,6 +2511,7 @@
 
       let routeAbortCtrl = null;
       let nearbyAbortCtrl = null;
+      let placeAbortCtrl = null;
 
       /* =====================================================================
        * 6. CLOCK
@@ -1864,6 +2623,129 @@
         return WARN_ICONS.WARN;
       }
 
+      const HKO_STATION_COORDS = {
+        "香港天文台": [22.3019, 114.1742],
+        "京士柏": [22.3119, 114.1728],
+        "尖沙咀": [22.2988, 114.1722],
+        "黃竹坑": [22.2478, 114.1736],
+        "打鼓嶺": [22.5286, 114.1567],
+        "流浮山": [22.4689, 113.9836],
+        "大埔": [22.4461, 114.1789],
+        "沙田": [22.4025, 114.21],
+        "屯門": [22.3858, 113.9642],
+        "將軍澳": [22.3158, 114.2556],
+        "西貢": [22.3756, 114.2744],
+        "長洲": [22.2011, 114.0267],
+        "赤鱲角": [22.3094, 113.9219],
+        "青衣": [22.3442, 114.11],
+        "石崗": [22.4361, 114.0847],
+        "荃灣可觀": [22.3836, 114.1078],
+        "荃灣城門谷": [22.3756, 114.1267],
+        "香港公園": [22.2783, 114.1622],
+        "筲箕灣": [22.2817, 114.2361],
+        "九龍城": [22.335, 114.1847],
+        "跑馬地": [22.2706, 114.1836],
+        "黃大仙": [22.3394, 114.2053],
+        "赤柱": [22.2142, 114.2186],
+        "觀塘": [22.3186, 114.2247],
+        "深水埗": [22.3358, 114.1369],
+        "啟德跑道公園": [22.3069, 114.2169],
+        "元朗公園": [22.4408, 114.0183],
+        "大美督": [22.4753, 114.2375]
+      };
+
+      const STATION_TO_RAIN_DISTRICT = {
+        "香港天文台": "油尖旺",
+        "京士柏": "油尖旺",
+        "尖沙咀": "油尖旺",
+        "旺角": "油尖旺",
+        "黃竹坑": "南區",
+        "赤柱": "南區",
+        "打鼓嶺": "北區",
+        "上水": "北區",
+        "流浮山": "元朗",
+        "元朗公園": "元朗",
+        "石崗": "元朗",
+        "大埔": "大埔",
+        "大美督": "大埔",
+        "沙田": "沙田",
+        "屯門": "屯門",
+        "將軍澳": "西貢",
+        "西貢": "西貢",
+        "長洲": "離島區",
+        "赤鱲角": "離島區",
+        "東涌": "離島區",
+        "青衣": "葵青",
+        "荃灣可觀": "荃灣",
+        "荃灣城門谷": "荃灣",
+        "香港公園": "中西區",
+        "中環": "中西區",
+        "山頂": "中西區",
+        "筲箕灣": "東區",
+        "九龍城": "九龍城",
+        "啟德跑道公園": "九龍城",
+        "跑馬地": "灣仔",
+        "黃大仙": "黃大仙",
+        "觀塘": "觀塘",
+        "深水埗": "深水埗"
+      };
+
+      function pickNearestHkoStation(lat, lon) {
+        const temps = Array.isArray(state.weatherData?.temperature?.data) ? state.weatherData.temperature.data : [];
+        const available = new Set(temps.map(x => x && x.place).filter(Boolean));
+        let bestName = null;
+        let bestDist = Infinity;
+        for (const [name, coords] of Object.entries(HKO_STATION_COORDS)) {
+          if (available.size > 0 && !available.has(name)) continue;
+          const d = mathEngine.haversine(lat, lon, coords[0], coords[1]);
+          if (d < bestDist) {
+            bestDist = d;
+            bestName = name;
+          }
+        }
+        return bestName;
+      }
+
+      function computeStationRainfall() {
+        const list = Array.isArray(state.rainList) ? state.rainList : [];
+        if (list.length === 0) {
+          state.rainMax = null;
+          state.rainPlace = "";
+          state.rainIsLocal = false;
+          return;
+        }
+        const hints = [
+          STATION_TO_RAIN_DISTRICT[state.station],
+          STATION_TO_RAIN_DISTRICT[state.locName],
+          state.station,
+          state.locName
+        ].filter(Boolean);
+        for (const h of hints) {
+          const hit = list.find(item => item && typeof item.place === "string" && (item.place === h || item.place.includes(h) || h.includes(item.place)));
+          if (hit) {
+            const v = safeNum(hit.max, null);
+            if (v !== null) {
+              state.rainMax = v;
+              state.rainPlace = hit.place;
+              state.rainIsLocal = true;
+              return;
+            }
+          }
+        }
+        let maxR = -1;
+        let maxPlace = "";
+        for (const item of list) {
+          const v = safeNum(item?.max, null);
+          if (v !== null && v > maxR) {
+            maxR = v;
+            maxPlace = typeof item?.place === "string" ? item.place : "";
+          }
+        }
+        state.rainMax = maxR >= 0 ? maxR : null;
+        state.rainPlace = maxPlace;
+        state.rainIsLocal = false;
+      }
+
       function renderWeatherMetrics() {
         const t = state.tempC;
         const rh = state.rh;
@@ -1892,7 +2774,7 @@
         const uvEl = document.getElementById("uv-val");
         if (Number.isFinite(state.uvIndex)) {
           const u = state.uvIndex;
-          uvEl.textContent = `${u}`;
+          uvEl.textContent = state.uvDesc ? `${u} ${state.uvDesc}` : `${u}`;
           uvEl.className = "stat-v " + (u <= 2 ? "aqhi-low" : u <= 5 ? "aqhi-mod" : u <= 7 ? "aqhi-high" : "aqhi-vhigh");
         } else if (Number.isFinite(state.hourFloat) && (state.hourFloat < 6.5 || state.hourFloat >= 18.5)) {
           uvEl.textContent = "夜間無讀數";
@@ -1903,12 +2785,43 @@
         }
 
         const rainEl = document.getElementById("rain-val");
+        const rainTag = document.getElementById("rain-tag");
         if (Number.isFinite(state.rainMax)) {
           rainEl.textContent = state.rainMax === 0 ? "0 mm" : `≤${state.rainMax} mm`;
-          rainEl.title = state.rainPlace ? `最高分區雨量：${state.rainPlace}` : "全港分區雨量上限";
+          if (rainTag) {
+            if (state.rainPlace) {
+              rainTag.hidden = false;
+              rainTag.textContent = state.rainIsLocal ? state.rainPlace : `最高·${state.rainPlace}`;
+            } else {
+              rainTag.hidden = true;
+            }
+          }
+          rainEl.title = state.rainPlace
+            ? (state.rainIsLocal ? `分區雨量：${state.rainPlace}` : `全港最高分區雨量：${state.rainPlace}`)
+            : "全港分區雨量";
         } else {
           rainEl.textContent = "--";
+          if (rainTag) rainTag.hidden = true;
           rainEl.removeAttribute("title");
+        }
+
+        const flwEl = document.getElementById("wx-forecast");
+        if (flwEl) {
+          if (state.flwSummary) {
+            clearEl(flwEl);
+            flwEl.className = "wx-forecast" + (state.forecastExpanded ? "" : " collapsed");
+            flwEl.appendChild(makeEl("strong", "", "本港預報："));
+            flwEl.appendChild(document.createTextNode(state.flwSummary));
+            if (!state.forecastExpanded) {
+              flwEl.title = "點按展開完整預報";
+            } else {
+              flwEl.appendChild(makeEl("span", "wx-forecast-hint", "收合"));
+              flwEl.title = "點按收合預報";
+            }
+            flwEl.hidden = false;
+          } else {
+            flwEl.hidden = true;
+          }
         }
       }
 
@@ -2014,30 +2927,56 @@
         return { val: maxV, label, station: "全港監測站範圍" };
       }
 
-      async function fetchAqhi() {
+      function applyAqhiDisplay(el, result) {
+        if (!el || !result) return;
+        const meta = aqhiLabelAndClass(result.val);
+        el.textContent = `${result.label} ${meta.text.split(" ")[1] || ""}`.trim();
+        el.className = "stat-v " + meta.cls;
+        el.title = `環保署官方數據（${result.station}）`;
+        const tag = document.getElementById("aqhi-tag");
+        if (tag) tag.hidden = result.station !== "全港監測站範圍" && result.station !== "全港一般監測站範圍";
+      }
+
+      async function fetchAqhi(force = false) {
         const el = document.getElementById("aqhi-val");
         if (!el) return;
-        try {
-          const res = await fetchWithPolicy("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml", 9000);
-          const xmlText = await res.text();
-          const doc = new DOMParser().parseFromString(xmlText, "application/xml");
-          if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
-          const match = pickMatchingAqhiItem(Array.from(doc.querySelectorAll("item")));
-          if (match) {
-            const meta = aqhiLabelAndClass(match.val);
-            el.textContent = `${match.label} ${meta.text.split(" ")[1] || ""}`.trim();
-            el.className = "stat-v " + meta.cls;
-            el.title = `環保署官方數據（${match.station}）`;
-            const tag = document.getElementById("aqhi-tag");
-            if (tag) tag.hidden = match.station !== "全港監測站範圍";
+        const aqhiKey = `${state.station}|${state.locName}`;
+        if (!force && state.lastAqhiKey === aqhiKey && Date.now() - state.lastAqhiFetchMs < AQHI_TTL_MS) {
+          return;
+        }
+        if (!force) {
+          const cached = await idbCache.get(`aqhi:${aqhiKey}`, AQHI_TTL_MS);
+          if (cached && Number.isFinite(cached.val)) {
+            state.lastAqhiKey = aqhiKey;
+            state.lastAqhiFetchMs = Date.now();
+            applyAqhiDisplay(el, cached);
             return;
           }
-        } catch {
-          // Fall through to official JSON range
+        }
+
+        const rssBlocked = !force && Date.now() < state.aqhiRssBlockedUntil;
+        if (!rssBlocked) {
+          try {
+            const res = await fetchWithPolicy("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml", 6000);
+            const xmlText = await res.text();
+            const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+            if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
+            const match = pickMatchingAqhiItem(Array.from(doc.querySelectorAll("item")));
+            if (match) {
+              state.lastAqhiKey = aqhiKey;
+              state.lastAqhiFetchMs = Date.now();
+              idbCache.set(`aqhi:${aqhiKey}`, match);
+              applyAqhiDisplay(el, match);
+              return;
+            }
+          } catch {
+            // Circuit breaker: skip failing RSS XML for 6h to save requests & latency
+            state.aqhiRssBlockedUntil = Date.now() + AQHI_RSS_BLOCK_MS;
+          }
         }
 
         try {
-          const data = await fetchJsonSafe("https://static.data.gov.hk/opendata/dataset/aqhi/aqhi.json", 9000);
+          const data = await fetchJsonSafe("https://static.data.gov.hk/opendata/dataset/aqhi/aqhi.json", 7000);
           let displayVal = null;
           let maxNum = null;
           const gen = Array.isArray(data)
@@ -2062,20 +3001,21 @@
           }
 
           if (displayVal !== null && maxNum !== null) {
-            const meta = aqhiLabelAndClass(maxNum);
-            el.textContent = `${displayVal} ${meta.text.split(" ")[1] || ""}`.trim();
-            el.className = "stat-v " + meta.cls;
-            el.title = "環保署官方數據（全港一般監測站範圍）";
-            const tag = document.getElementById("aqhi-tag");
-            if (tag) tag.hidden = false;
+            const result = { val: maxNum, label: displayVal, station: "全港一般監測站範圍" };
+            state.lastAqhiKey = aqhiKey;
+            state.lastAqhiFetchMs = Date.now();
+            idbCache.set(`aqhi:${aqhiKey}`, result);
+            applyAqhiDisplay(el, result);
             return;
           }
         } catch {
-          // Show placeholder
+          // Keep existing display if available
         }
-        el.textContent = "--";
-        el.className = "stat-v";
-        el.removeAttribute("title");
+        if (!state.lastAqhiFetchMs) {
+          el.textContent = "--";
+          el.className = "stat-v";
+          el.removeAttribute("title");
+        }
       }
 
       function toggleWarnDetail(key, title, timeStr, bodyText, container) {
@@ -2098,7 +3038,33 @@
         container.hidden = false;
       }
 
-      async function fetchHko() {
+      async function fetchHkoForecastIfNeeded(force = false) {
+        if (!force && Date.now() - state.lastFlwFetchMs < FLW_TTL_MS && state.flwSummary) return;
+        const cached = await idbCache.get("hko_flw_tc", FLW_TTL_MS);
+        if (cached && typeof cached === "string") {
+          state.flwSummary = cached;
+          state.lastFlwFetchMs = Date.now();
+          renderWeatherMetrics();
+          return;
+        }
+        try {
+          const flw = await fetchJsonSafe("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=flw&lang=tc", 8000);
+          const desc = String(flw?.forecastDesc || flw?.generalSituation || "").trim();
+          if (desc) {
+            state.flwSummary = desc.length > 90 ? desc.slice(0, 90) + "…" : desc;
+            state.lastFlwFetchMs = Date.now();
+            idbCache.set("hko_flw_tc", state.flwSummary);
+            renderWeatherMetrics();
+          }
+        } catch {
+          // Non-critical, keep previous summary
+        }
+      }
+
+      async function fetchHko(force = false) {
+        if (!force && state.weatherData && Date.now() - state.lastHkoFetchMs < HKO_TTL_MS) {
+          return true;
+        }
         const dot = document.getElementById("live-dot");
         const warnList = document.getElementById("warning-list");
         const warnDetail = document.getElementById("warning-detail");
@@ -2109,6 +3075,7 @@
           ]);
 
           state.weatherData = rhr;
+          state.lastHkoFetchMs = Date.now();
           state.lastHkoSuccessTime = fmtTime.format(new Date()).slice(0, 5);
 
           const temps = Array.isArray(rhr?.temperature?.data) ? rhr.temperature.data : [];
@@ -2131,24 +3098,10 @@
 
           const uvData = Array.isArray(rhr?.uvindex?.data) ? rhr.uvindex.data : [];
           state.uvIndex = uvData.length > 0 ? safeNum(uvData[0]?.value, null) : null;
+          state.uvDesc = (uvData.length > 0 && typeof uvData[0]?.desc === "string") ? uvData[0].desc.trim() : "";
 
-          const rainData = Array.isArray(rhr?.rainfall?.data) ? rhr.rainfall.data : [];
-          if (rainData.length > 0) {
-            let maxR = -1;
-            let maxPlace = "";
-            for (const item of rainData) {
-              const v = safeNum(item?.max, null);
-              if (v !== null && v > maxR) {
-                maxR = v;
-                maxPlace = typeof item?.place === "string" ? item.place : "";
-              }
-            }
-            state.rainMax = maxR >= 0 ? maxR : null;
-            state.rainPlace = maxPlace;
-          } else {
-            state.rainMax = null;
-            state.rainPlace = "";
-          }
+          state.rainList = Array.isArray(rhr?.rainfall?.data) ? rhr.rainfall.data : [];
+          computeStationRainfall();
 
           renderWeatherMetrics();
           const wxInfo = resolveWxIcon(rhr?.icon, state.hourFloat, state.tempC);
@@ -2218,16 +3171,20 @@
        * ===================================================================== */
       function updateBusHeaderControls() {
         const isRoute = state.mode === "route" && !!state.activeRoute;
+        const isPlace = state.mode === "place";
+        const isP2p = state.mode === "p2p";
         const backBtn = document.getElementById("btn-back");
         const pinBtn = document.getElementById("btn-pin");
         const pinIco = document.getElementById("pin-ico");
         const seg = document.getElementById("radius-seg");
         const titleEl = document.getElementById("bus-title-text");
 
-        backBtn.hidden = !isRoute;
-        pinBtn.hidden = !isRoute;
-        seg.hidden = isRoute;
-        titleEl.textContent = isRoute ? state.activeRoute : "附近九巴站";
+        backBtn.hidden = !(isRoute || isPlace || isP2p);
+        pinBtn.hidden = !(isRoute || (isP2p && state.p2pFrom && state.p2pTo));
+        seg.hidden = isRoute || isPlace || isP2p;
+        titleEl.textContent = isRoute
+          ? state.activeRoute
+          : (isP2p ? `${state.p2pFrom} → ${state.p2pTo}` : (isPlace ? `往來「${state.lastPlaceQuery}」巴士` : "附近九巴站"));
 
         if (isRoute) {
           const isFav = state.favorites.includes(state.activeRoute);
@@ -2235,11 +3192,26 @@
           pinBtn.setAttribute("aria-label", isFav ? "取消收藏" : "收藏路線");
           pinBtn.title = isFav ? "取消收藏" : "收藏路線";
           pinIco.setAttribute("fill", isFav ? "currentColor" : "none");
+        } else if (isP2p && state.p2pFrom && state.p2pTo) {
+          const isFavTrip = state.favoriteTrips.some(t => t.from === state.p2pFrom && t.to === state.p2pTo);
+          pinBtn.classList.toggle("fav-on", isFavTrip);
+          pinBtn.setAttribute("aria-label", isFavTrip ? "取消收藏行程" : "收藏此行程");
+          pinBtn.title = isFavTrip ? "取消收藏行程" : "收藏此行程";
+          pinIco.setAttribute("fill", isFavTrip ? "currentColor" : "none");
         } else {
           seg.querySelectorAll(".seg-btn").forEach(btn => {
             btn.classList.toggle("active", Number(btn.dataset.radius) === state.radius);
           });
         }
+      }
+
+      function syncP2pClearBtns() {
+        const fromEl = document.getElementById("p2p-from");
+        const toEl = document.getElementById("p2p-to");
+        const cf = document.getElementById("btn-p2p-clear-from");
+        const ct = document.getElementById("btn-p2p-clear-to");
+        if (cf && fromEl) cf.hidden = !fromEl.value.trim();
+        if (ct && toEl) ct.hidden = !toEl.value.trim();
       }
 
       function syncClearSearchBtn() {
@@ -2251,11 +3223,25 @@
       function renderFavoritesStrip() {
         const strip = document.getElementById("preset-strip");
         clearEl(strip);
-        if (state.favorites.length === 0) {
+        if (state.favorites.length === 0 && state.favoriteTrips.length === 0) {
           strip.hidden = true;
           return;
         }
         strip.hidden = false;
+        for (const trip of state.favoriteTrips) {
+          const active = state.mode === "p2p" && state.p2pFrom === trip.from && state.p2pTo === trip.to;
+          const chip = makeEl("button", "fav-chip p2p-fav" + (active ? " active" : ""), `⇄ ${trip.from}→${trip.to}`);
+          chip.type = "button";
+          chip.addEventListener("click", () => {
+            state.searchMode = "p2p";
+            updateSearchModeUI();
+            document.getElementById("p2p-from").value = trip.from;
+            document.getElementById("p2p-to").value = trip.to;
+            syncP2pClearBtns();
+            searchPointToPoint(trip.from, trip.to);
+          });
+          strip.appendChild(chip);
+        }
         for (const route of state.favorites) {
           const active = state.mode === "route" && state.activeRoute === route;
           const chip = makeEl("button", "fav-chip" + (active ? " active" : ""), `★ ${route}`);
@@ -2271,6 +3257,24 @@
           });
           strip.appendChild(chip);
         }
+      }
+
+      function toggleFavoriteTrip(from, to) {
+        const f = String(from || "").trim();
+        const t = String(to || "").trim();
+        if (!f || !t) return;
+        const idx = state.favoriteTrips.findIndex(x => x.from === f && x.to === t);
+        if (idx >= 0) {
+          state.favoriteTrips.splice(idx, 1);
+          showToast(`已取消收藏行程`);
+        } else {
+          state.favoriteTrips.unshift({ from: f, to: t });
+          if (state.favoriteTrips.length > 6) state.favoriteTrips.length = 6;
+          showToast(`已收藏行程 ${f} → ${t}`);
+        }
+        savePrefs({ favoriteTrips: state.favoriteTrips });
+        updateBusHeaderControls();
+        renderFavoritesStrip();
       }
 
       function toggleFavorite(route) {
@@ -2295,6 +3299,11 @@
           routeAbortCtrl.abort();
           routeAbortCtrl = null;
         }
+        if (placeAbortCtrl) {
+          placeAbortCtrl.abort();
+          placeAbortCtrl = null;
+        }
+        hidePlaceResults();
         state.mode = "nearby";
         state.activeRoute = "";
         state.expandedSections.clear();
@@ -2356,6 +3365,1198 @@
         return "";
       }
 
+      /* =====================================================================
+       * 9A. PLACE SEARCH & POINT-TO-POINT (P2P) DIRECT BUS FINDER
+       * ===================================================================== */
+      function looksLikeRouteQuery(raw) {
+        const q = String(raw || "").trim().toUpperCase();
+        if (!q) return false;
+        return /^[A-Z]{0,2}\d{1,3}[A-Z]{0,2}$/.test(q);
+      }
+
+      function updateSearchModeUI() {
+        const isP2p = state.searchMode === "p2p";
+        const seg = document.getElementById("search-mode-seg");
+        const hint = document.getElementById("search-mode-hint");
+        const singleForm = document.getElementById("bus-search-form");
+        const p2pForm = document.getElementById("p2p-form");
+
+        if (seg) {
+          seg.querySelectorAll(".seg-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.searchMode === state.searchMode);
+          });
+        }
+        if (singleForm) singleForm.hidden = isP2p;
+        if (p2pForm) p2pForm.hidden = !isP2p;
+        if (hint) {
+          hint.textContent = isP2p ? "輸入出發地 → 目的地" : "輸入路線號或香港地點";
+        }
+        if (isP2p) {
+          hidePlaceResults();
+          const fromEl = document.getElementById("p2p-from");
+          if (fromEl && !fromEl.value.trim()) {
+            fromEl.value = state.locName || "目前位置";
+          }
+          syncP2pClearBtns();
+        }
+      }
+
+      function expandStopsAroundHub(allStops, seedStops, radiusM = 280, maxTotal = 18) {
+        const chosen = new Map();
+        for (const s of seedStops) {
+          if (s && s.stop) chosen.set(s.stop, s);
+        }
+        if (seedStops.length === 0) return [];
+        const anchor = seedStops[0];
+        if (anchor && Number.isFinite(anchor.lat) && Number.isFinite(anchor.lon)) {
+          const nearby = [];
+          for (const s of allStops) {
+            if (chosen.has(s.stop)) continue;
+            const d = mathEngine.haversine(anchor.lat, anchor.lon, s.lat, s.lon);
+            if (d <= radiusM) nearby.push({ s, d });
+          }
+          nearby.sort((a, b) => a.d - b.d);
+          for (const item of nearby) {
+            chosen.set(item.s.stop, item.s);
+            if (chosen.size >= maxTotal) break;
+          }
+        }
+        return Array.from(chosen.values()).slice(0, maxTotal);
+      }
+
+      function matchKmbStopsByQuery(stops, rawQuery, limit = 16) {
+        const q = String(rawQuery || "").trim();
+        if (!q || !Array.isArray(stops)) return [];
+        if (q === "目前位置" || q === state.locName) {
+          const near = stops
+            .map(s => ({ s, d: mathEngine.haversine(state.lat, state.lon, s.lat, s.lon) }))
+            .filter(x => x.d <= Math.max(state.radius, 500))
+            .sort((a, b) => a.d - b.d)
+            .slice(0, limit)
+            .map(x => x.s);
+          if (near.length > 0) return near;
+        }
+        const ql = q.toLowerCase();
+        const exactHits = [];
+        for (const s of stops) {
+          const tc = String(s.name_tc || "");
+          const en = String(s.name_en || "").toLowerCase();
+          if (tc.includes(q) || en.includes(ql)) {
+            exactHits.push(s);
+          }
+        }
+        if (exactHits.length > 0) {
+          const scoreStop = s => {
+            const name = String(s.name_tc || "");
+            if (name === q) return 0;
+            if (/總站|市中心|轉車站/.test(name)) return 1;
+            if (/鐵路站|港鐵|地鐵|站$/.test(name)) return 2;
+            if (name.startsWith(q)) return 3;
+            return 4;
+          };
+          exactHits.sort((a, b) => scoreStop(a) - scoreStop(b));
+          return expandStopsAroundHub(stops, exactHits.slice(0, 8), 280, limit);
+        }
+        return [];
+      }
+
+      async function ensureKmbRouteStopIndex(signal) {
+        if (state.kmbRouteStopIndex) return state.kmbRouteStopIndex;
+        const cached = await idbCache.get("kmb_routestop_idx_v1", STOP_CACHE_TTL_MS);
+        if (cached && typeof cached === "object" && Object.keys(cached).length > 500) {
+          state.kmbRouteStopIndex = cached;
+          return cached;
+        }
+        const res = await fetchJsonSafe("https://data.etabus.gov.hk/v1/transport/kmb/route-stop", 22000, signal);
+        const raw = Array.isArray(res?.data) ? res.data : [];
+        const idx = {};
+        for (let i = 0; i < raw.length; i++) {
+          const row = raw[i];
+          if (!row || !row.stop || !row.route) continue;
+          const stopId = String(row.stop);
+          const route = String(row.route).trim().toUpperCase();
+          const bound = String(row.bound || "").toUpperCase();
+          const svc = String(row.service_type || "1");
+          const seq = Number(row.seq);
+          if (!route || (bound !== "O" && bound !== "I") || !Number.isFinite(seq)) continue;
+          if (!idx[stopId]) idx[stopId] = [];
+          idx[stopId].push([route, bound, svc, seq]);
+        }
+        if (Object.keys(idx).length > 500) {
+          state.kmbRouteStopIndex = idx;
+          state.kmbRouteStopsMap = null;
+          idbCache.set("kmb_routestop_idx_v1", idx);
+        }
+        return idx;
+      }
+
+      function ensureKmbRouteStopsMap(rsIdx) {
+        if (state.kmbRouteStopsMap && state.kmbRouteStopsMap.size > 0) return state.kmbRouteStopsMap;
+        const map = new Map();
+        for (const [stopId, entries] of Object.entries(rsIdx || {})) {
+          if (!Array.isArray(entries)) continue;
+          for (let i = 0; i < entries.length; i++) {
+            const [route, bound, svc, seq] = entries[i];
+            const k = `${route}|${bound}|${svc}`;
+            if (!map.has(k)) map.set(k, []);
+            map.get(k).push({ stopId, seq });
+          }
+        }
+        for (const list of map.values()) {
+          list.sort((a, b) => a.seq - b.seq);
+        }
+        state.kmbRouteStopsMap = map;
+        return map;
+      }
+
+      function buildGoogleMapsTransitUrl(fromLabel, toLabel) {
+        const origin = (fromLabel === "目前位置" && state.hasGps)
+          ? `${state.lat.toFixed(5)},${state.lon.toFixed(5)}`
+          : `${fromLabel} 香港`;
+        const dest = `${toLabel} 香港`;
+        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(dest)}&travelmode=transit`;
+      }
+
+      function findOneTransferMatches(fromStops, toStops, rsIdx, stopsById, kmbDestMap, maxResults = 12) {
+        const routeStopsMap = ensureKmbRouteStopsMap(rsIdx);
+
+        // 1. Forward reach (leg1): midStopId -> best { route, bound, svc, fromStop, fromSeq, midSeq, stops1 }
+        const leg1ByMid = new Map();
+        for (const st of fromStops.slice(0, 12)) {
+          const entries = rsIdx[st.stop];
+          if (!Array.isArray(entries)) continue;
+          for (const [route, bound, svc, fromSeq] of entries) {
+            if (svc !== "1") continue; // Regular service only for cleaner transfers
+            const line = routeStopsMap.get(`${route}|${bound}|${svc}`);
+            if (!line) continue;
+            for (const p of line) {
+              if (p.seq <= fromSeq) continue;
+              const stops1 = p.seq - fromSeq;
+              if (stops1 > 28) break;
+              const prev = leg1ByMid.get(p.stopId);
+              if (!prev || stops1 < prev.stops1) {
+                leg1ByMid.set(p.stopId, {
+                  route, bound, svc,
+                  fromStop: st, fromSeq, midSeq: p.seq, stops1
+                });
+              }
+            }
+          }
+        }
+
+        if (leg1ByMid.size === 0) return [];
+
+        // 2. Backward reach (leg2): intersect with midStopId in leg1ByMid
+        const bestByPair = new Map();
+        for (const st of toStops.slice(0, 12)) {
+          const entries = rsIdx[st.stop];
+          if (!Array.isArray(entries)) continue;
+          for (const [route2, bound2, svc2, toSeq] of entries) {
+            if (svc2 !== "1") continue;
+            const line = routeStopsMap.get(`${route2}|${bound2}|${svc2}`);
+            if (!line) continue;
+            for (const p of line) {
+              if (p.seq >= toSeq) break;
+              const stops2 = toSeq - p.seq;
+              if (stops2 > 28) continue;
+              const leg1 = leg1ByMid.get(p.stopId);
+              if (!leg1 || leg1.route === route2) continue;
+
+              const midStop = stopsById.get(p.stopId);
+              const midName = midStop ? (midStop.name_tc || midStop.name_en || p.stopId) : p.stopId;
+              const isHub = /轉車站|隧道|總站|市中心|鐵路站|港鐵/.test(midName);
+              const totalStops = leg1.stops1 + stops2;
+              const score = totalStops + (isHub ? -2.5 : 0);
+
+              const pairKey = `${leg1.route}|${route2}`;
+              const prev = bestByPair.get(pairKey);
+              if (!prev || score < prev.score) {
+                bestByPair.set(pairKey, {
+                  score,
+                  totalStops,
+                  isHub,
+                  midStopId: p.stopId,
+                  midName,
+                  leg1: {
+                    route: leg1.route,
+                    bound: leg1.bound,
+                    svc: leg1.svc,
+                    fromStopId: leg1.fromStop.stop,
+                    fromName: leg1.fromStop.name_tc || leg1.fromStop.name_en || "",
+                    stops: leg1.stops1,
+                    dest: kmbDestMap.get(`${leg1.route}|${leg1.bound}|${leg1.svc}`) || "",
+                    nextMin: null,
+                    etaLoaded: false
+                  },
+                  leg2: {
+                    route: route2,
+                    bound: bound2,
+                    svc: svc2,
+                    toName: st.name_tc || st.name_en || "",
+                    stops: stops2,
+                    dest: kmbDestMap.get(`${route2}|${bound2}|${svc2}`) || "",
+                    nextMin: null,
+                    etaLoaded: false
+                  }
+                });
+              }
+            }
+          }
+        }
+
+        return Array.from(bestByPair.values())
+          .sort((a, b) => a.score - b.score || a.totalStops - b.totalStops)
+          .slice(0, maxResults);
+      }
+
+      async function resolvePlaceCoordHint(rawQuery, signal) {
+        const q = String(rawQuery || "").trim();
+        if (!q) return null;
+        if (q === "目前位置" || q === state.locName) {
+          return { lat: state.lat, lon: state.lon };
+        }
+        try {
+          const url = `https://www.map.gov.hk/gs/api/v1.0.0/locationSearch?q=${encodeURIComponent(q)}`;
+          const arr = await fetchJsonSafe(url, 4500, signal);
+          if (Array.isArray(arr) && arr.length > 0) {
+            const x = safeNum(arr[0]?.x, null);
+            const y = safeNum(arr[0]?.y, null);
+            if (x !== null && y !== null) return mathEngine.hk80ToWgs84(x, y);
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+        }
+        return null;
+      }
+
+      function sortP2pMatches(items, mode) {
+        const list = [...items];
+        if (mode === "dist") {
+          return list.sort((a, b) => {
+            const ad = Number.isFinite(a.boardDist) ? a.boardDist : 1e9;
+            const bd = Number.isFinite(b.boardDist) ? b.boardDist : 1e9;
+            if (Math.abs(ad - bd) > 1) return ad - bd;
+            const am = a.nextMin !== null ? a.nextMin : 999;
+            const bm = b.nextMin !== null ? b.nextMin : 999;
+            if (am !== bm) return am - bm;
+            return a.stopDiff - b.stopDiff;
+          });
+        }
+        if (mode === "stops") {
+          return list.sort((a, b) => {
+            if (a.stopDiff !== b.stopDiff) return a.stopDiff - b.stopDiff;
+            const am = a.nextMin !== null ? a.nextMin : 999;
+            const bm = b.nextMin !== null ? b.nextMin : 999;
+            if (am !== bm) return am - bm;
+            const ad = Number.isFinite(a.boardDist) ? a.boardDist : 1e9;
+            const bd = Number.isFinite(b.boardDist) ? b.boardDist : 1e9;
+            return ad - bd;
+          });
+        }
+        // Default: "eta" (live arrivals first, then fewest stops, then nearest boarding stop)
+        return list.sort((a, b) => {
+          const aHas = a.nextMin !== null;
+          const bHas = b.nextMin !== null;
+          if (aHas !== bHas) return aHas ? -1 : 1;
+          if (aHas && bHas && a.nextMin !== b.nextMin) return a.nextMin - b.nextMin;
+          if ((a.svc === "1") !== (b.svc === "1")) return a.svc === "1" ? -1 : 1;
+          if (a.stopDiff !== b.stopDiff) return a.stopDiff - b.stopDiff;
+          const ad = Number.isFinite(a.boardDist) ? a.boardDist : 1e9;
+          const bd = Number.isFinite(b.boardDist) ? b.boardDist : 1e9;
+          return ad - bd;
+        });
+      }
+
+      function renderP2pResults(liveMatches, terminusMatches, fromLabel, toLabel, transferMatches = []) {
+        state.p2pLastData = { liveMatches, terminusMatches, transferMatches, fromLabel, toLabel };
+        const box = document.getElementById("bus-stops-container");
+        const meta = document.getElementById("bus-status-text");
+        clearEl(box);
+        box.setAttribute("aria-busy", "false");
+        state.p2pFrom = fromLabel;
+        state.p2pTo = toLabel;
+        updateBusHeaderControls();
+
+        const totalAll = liveMatches.length + terminusMatches.length;
+        const sortedKmb = sortP2pMatches(liveMatches, state.p2pSort);
+        const visibleKmb = state.p2pOnlyLive ? sortedKmb.filter(m => m.nextMin !== null) : sortedKmb;
+        const visibleTerm = state.p2pOnlyLive ? [] : terminusMatches;
+        const showTransfers = state.p2pShowTransfers || (totalAll < 3 && transferMatches.length > 0);
+        const liveCount = sortedKmb.filter(m => m.nextMin !== null).length;
+        const unfetchedCount = sortedKmb.filter(m => !m.etaLoaded).length;
+
+        meta.textContent = state.p2pOnlyLive
+          ? `${visibleKmb.length} 條有即時班次`
+          : (totalAll === 0 && transferMatches.length > 0
+            ? `${transferMatches.length} 個轉車方案`
+            : (unfetchedCount > 0 ? `共 ${totalAll} 條直達` : `共 ${totalAll} 條直達`));
+
+        const rerender = () => {
+          if (state.p2pLastData) {
+            renderP2pResults(
+              state.p2pLastData.liveMatches,
+              state.p2pLastData.terminusMatches,
+              state.p2pLastData.fromLabel,
+              state.p2pLastData.toLabel,
+              state.p2pLastData.transferMatches || []
+            );
+          }
+        };
+
+        // Toolbar: live filter + transfer toggle + Google Maps fallback + sort control
+        const toolbar = makeEl("div", "p2p-toolbar");
+        const tbLeft = makeEl("div", "p2p-toolbar-left");
+
+        if (totalAll > 0) {
+          const liveBtn = makeEl("button", "p2p-filter-pill" + (state.p2pOnlyLive ? " active" : ""));
+          liveBtn.type = "button";
+          liveBtn.setAttribute("aria-pressed", String(state.p2pOnlyLive));
+          liveBtn.appendChild(makeEl("span", "p2p-live-dot"));
+          liveBtn.appendChild(makeEl("span", "", `只顯示有班次 (${liveCount})`));
+          liveBtn.addEventListener("click", () => {
+            state.p2pOnlyLive = !state.p2pOnlyLive;
+            rerender();
+          });
+          tbLeft.appendChild(liveBtn);
+        }
+
+        if (transferMatches.length > 0) {
+          const trBtn = makeEl("button", "p2p-filter-pill" + (showTransfers ? " active" : ""));
+          trBtn.type = "button";
+          trBtn.setAttribute("aria-pressed", String(showTransfers));
+          trBtn.appendChild(makeEl("span", "", `1次轉車 (${transferMatches.length})`));
+          trBtn.addEventListener("click", () => {
+            state.p2pShowTransfers = !showTransfers;
+            rerender();
+          });
+          tbLeft.appendChild(trBtn);
+        }
+
+        const mapsLink = document.createElement("a");
+        mapsLink.className = "p2p-maps-link";
+        mapsLink.href = buildGoogleMapsTransitUrl(fromLabel, toLabel);
+        mapsLink.target = "_blank";
+        mapsLink.rel = "noopener noreferrer";
+        mapsLink.textContent = "Google Maps ↗";
+        mapsLink.title = "在地圖開啟（含港鐵／城巴／小巴）";
+        tbLeft.appendChild(mapsLink);
+
+        toolbar.appendChild(tbLeft);
+
+        if (totalAll === 0 && transferMatches.length === 0) {
+          box.appendChild(toolbar);
+          box.appendChild(makeEl("div", "empty", `找不到由「${fromLabel}」前往「${toLabel}」的九巴直達或 1 次轉車方案。可按上方「Google Maps ↗」查詢港鐵／跨公司路線。`));
+          return;
+        }
+
+        if (totalAll > 0) {
+          const sortSeg = makeEl("div", "seg-group");
+          sortSeg.setAttribute("role", "group");
+          sortSeg.setAttribute("aria-label", "路線排序方式");
+          const sortOpts = [
+            { id: "eta", label: "最快" },
+            { id: "dist", label: "最近" },
+            { id: "stops", label: "最少站" }
+          ];
+          sortOpts.forEach(opt => {
+            const btn = makeEl("button", "seg-btn" + (state.p2pSort === opt.id ? " active" : ""), opt.label);
+            btn.type = "button";
+            btn.addEventListener("click", () => {
+              state.p2pSort = opt.id;
+              rerender();
+            });
+            sortSeg.appendChild(btn);
+          });
+          toolbar.appendChild(sortSeg);
+        }
+        box.appendChild(toolbar);
+
+        const makeCard = (item, isKmbMatched) => {
+          const card = makeEl("div", "place-route-card");
+          card.setAttribute("role", "button");
+          card.tabIndex = 0;
+          const isCtb = item.op === "CTB";
+          const isNlb = item.op === "NLB";
+          const pillCls = isCtb ? "dir-route-mini ctb" : (isNlb ? "dir-route-mini nlb" : "dir-route-mini");
+          card.appendChild(makeEl("span", pillCls, item.route));
+
+          const info = makeEl("div", "place-route-info");
+          info.appendChild(makeEl("div", "place-route-title", item.title));
+          info.appendChild(makeEl("div", "place-route-sub", item.sub));
+          if (isKmbMatched && (Number.isFinite(item.boardDist) || (Number.isFinite(item.stopDiff) && item.stopDiff > 0))) {
+            const badges = makeEl("div", "p2p-meta-badges");
+            if (Number.isFinite(item.stopDiff) && item.stopDiff > 0) {
+              badges.appendChild(makeEl("span", "p2p-stops-pill", `${item.stopDiff} 站`));
+            }
+            if (Number.isFinite(item.boardDist)) {
+              const distLbl = (fromLabel === "目前位置" || fromLabel === state.locName) ? "距上車站" : "距首站";
+              badges.appendChild(makeEl("span", "p2p-dist-pill", `${distLbl} ${formatDist(item.boardDist)}`));
+            }
+            info.appendChild(badges);
+          }
+          card.appendChild(info);
+
+          const right = makeEl("div", "p2p-eta-wrap");
+          if (isKmbMatched) {
+            if (Number.isFinite(item.nextMin)) {
+              const cls = item.nextMin <= 1 ? "eta-main soon" : "eta-main";
+              right.appendChild(makeEl("span", cls, item.nextMin <= 0 ? "即將" : `${item.nextMin}分`));
+            } else if (!item.etaLoaded) {
+              const loadBtn = makeEl("button", "p2p-load-btn", "載入班次");
+              loadBtn.type = "button";
+              loadBtn.addEventListener("click", async ev => {
+                ev.stopPropagation();
+                loadBtn.disabled = true;
+                loadBtn.textContent = "載入中…";
+                await loadSingleP2pStopEta(item.fromStopId);
+              });
+              right.appendChild(loadBtn);
+            } else {
+              right.appendChild(makeEl("span", "eta-next", "暫無班次"));
+            }
+          } else {
+            right.appendChild(makeEl("span", "eta-next", "查看 →"));
+          }
+          card.appendChild(right);
+
+          const openRoute = () => {
+            document.getElementById("route-filter").value = item.route;
+            state.routeFilter = item.route;
+            state.searchMode = "auto";
+            updateSearchModeUI();
+            syncClearSearchBtn();
+            state.expandedSections.clear();
+            state.shownSpecials.clear();
+            state.activeDirTab = null;
+            lookupDirectRoute(item.route);
+          };
+          card.addEventListener("click", openRoute);
+          card.addEventListener("keydown", ev => {
+            if (ev.target && ev.target.closest && ev.target.closest(".p2p-load-btn")) return;
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              openRoute();
+            }
+          });
+          return card;
+        };
+
+        if (visibleKmb.length === 0 && visibleTerm.length === 0 && !(showTransfers && transferMatches.length > 0)) {
+          box.appendChild(makeEl("div", "empty", "目前沒有提供即時到站班次的直達路線，請取消「只顯示有班次」或展開「1次轉車」查看。"));
+          return;
+        }
+
+        if (visibleKmb.length > 0) {
+          const blk = makeEl("article", "stop-block single-span");
+          const bar = makeEl("div", "stop-bar");
+          const sortText = state.p2pSort === "dist" ? "按距離排序" : (state.p2pSort === "stops" ? "按站數排序" : "按最快到站排序");
+          bar.appendChild(makeEl("div", "stop-name", `九巴／龍運直達路線（${sortText}）`));
+          bar.appendChild(makeEl("div", "stop-dist", `${visibleKmb.length} 條`));
+          blk.appendChild(bar);
+          visibleKmb.slice(0, 40).forEach(m => blk.appendChild(makeCard(m, true)));
+          box.appendChild(blk);
+        }
+
+        if (visibleTerm.length > 0) {
+          const blk2 = makeEl("article", "stop-block single-span");
+          const bar2 = makeEl("div", "stop-bar");
+          bar2.appendChild(makeEl("div", "stop-name", "其他總站往來路線（城巴／嶼巴）"));
+          bar2.appendChild(makeEl("div", "stop-dist", `${visibleTerm.length} 條`));
+          blk2.appendChild(bar2);
+          visibleTerm.slice(0, 30).forEach(m => blk2.appendChild(makeCard(m, false)));
+          box.appendChild(blk2);
+        }
+
+        if (showTransfers && transferMatches.length > 0) {
+          const blkTr = makeEl("article", "stop-block single-span");
+          const barTr = makeEl("div", "stop-bar");
+          barTr.appendChild(makeEl("div", "stop-name", "九巴／龍運 1 次轉車方案（同站轉乘）"));
+          barTr.appendChild(makeEl("div", "stop-dist", `${transferMatches.length} 組`));
+          blkTr.appendChild(barTr);
+
+          const openRouteByNo = rNo => {
+            document.getElementById("route-filter").value = rNo;
+            state.routeFilter = rNo;
+            state.searchMode = "auto";
+            updateSearchModeUI();
+            syncClearSearchBtn();
+            state.expandedSections.clear();
+            state.shownSpecials.clear();
+            state.activeDirTab = null;
+            lookupDirectRoute(rNo);
+          };
+
+          transferMatches.forEach(tr => {
+            const card = makeEl("div", "transfer-card");
+            const top = makeEl("div", "transfer-top");
+
+            const legs = makeEl("div", "transfer-legs");
+            const b1 = makeEl("button", "dir-route-mini transfer-route-btn", tr.leg1.route);
+            b1.type = "button";
+            b1.title = `查看 ${tr.leg1.route} 時間軸`;
+            b1.addEventListener("click", () => openRouteByNo(tr.leg1.route));
+            legs.appendChild(b1);
+
+            legs.appendChild(makeEl("span", "transfer-arrow", "→"));
+            const mid = makeEl("span", "transfer-mid-name", tr.midName);
+            mid.title = `於「${tr.midName}」同站轉車`;
+            legs.appendChild(mid);
+            legs.appendChild(makeEl("span", "transfer-arrow", "→"));
+
+            const b2 = makeEl("button", "dir-route-mini transfer-route-btn", tr.leg2.route);
+            b2.type = "button";
+            b2.title = `查看 ${tr.leg2.route} 時間軸`;
+            b2.addEventListener("click", () => openRouteByNo(tr.leg2.route));
+            legs.appendChild(b2);
+            top.appendChild(legs);
+
+            const right = makeEl("div", "p2p-eta-wrap");
+            if (Number.isFinite(tr.leg1.nextMin)) {
+              const cls = tr.leg1.nextMin <= 1 ? "eta-main soon" : "eta-main";
+              right.appendChild(makeEl("span", cls, tr.leg1.nextMin <= 0 ? "頭程即將" : `頭程 ${tr.leg1.nextMin}分`));
+            } else if (!tr.leg1.etaLoaded) {
+              const btn1 = makeEl("button", "transfer-eta-btn", "查頭程");
+              btn1.type = "button";
+              btn1.addEventListener("click", async () => {
+                btn1.disabled = true;
+                btn1.textContent = "載入中…";
+                await loadSingleP2pStopEta(tr.leg1.fromStopId);
+              });
+              right.appendChild(btn1);
+            } else {
+              right.appendChild(makeEl("span", "eta-next", "頭程暫無"));
+            }
+            top.appendChild(right);
+            card.appendChild(top);
+
+            const metaRow = makeEl("div", "transfer-meta");
+            const hubTxt = tr.isHub ? "轉乘樞紐 · " : "";
+            metaRow.appendChild(makeEl("span", "", `${hubTxt}共 ${tr.totalStops} 站（${tr.leg1.stops}+${tr.leg2.stops}）· ${tr.leg1.fromName} 上車`));
+
+            if (Number.isFinite(tr.leg2.nextMin)) {
+              metaRow.appendChild(makeEl("span", "transfer-leg2-eta", `轉乘 ${tr.leg2.route}: ${tr.leg2.nextMin <= 0 ? "即將" : tr.leg2.nextMin + "分"}`));
+            } else if (tr.leg2.etaLoaded) {
+              metaRow.appendChild(makeEl("span", "eta-next", `轉乘 ${tr.leg2.route}: 暫無`));
+            } else {
+              const btn2 = makeEl("button", "transfer-eta-btn", `查轉乘 ${tr.leg2.route}`);
+              btn2.type = "button";
+              btn2.addEventListener("click", async () => {
+                btn2.disabled = true;
+                btn2.textContent = "查詢中…";
+                try {
+                  const url = `https://data.etabus.gov.hk/v1/transport/kmb/eta/${encodeURIComponent(tr.midStopId)}/${encodeURIComponent(tr.leg2.route)}/${encodeURIComponent(tr.leg2.svc)}`;
+                  const r = await fetchJsonSafe(url, 7000);
+                  const arr = Array.isArray(r?.data) ? r.data : [];
+                  const hits = arr.filter(e => !e.dir || String(e.dir).toUpperCase() === tr.leg2.bound);
+                  const valid = sortValidEtas(hits);
+                  tr.leg2.etaLoaded = true;
+                  tr.leg2.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
+                  rerender();
+                } catch {
+                  btn2.disabled = false;
+                  btn2.textContent = "重試";
+                  showToast("暫未能查詢轉乘班次");
+                }
+              });
+              metaRow.appendChild(btn2);
+            }
+            card.appendChild(metaRow);
+            blkTr.appendChild(card);
+          });
+          box.appendChild(blkTr);
+        }
+      }
+
+      async function loadSingleP2pStopEta(stopId) {
+        if (!stopId || !state.p2pLastData) return;
+        try {
+          const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, 7000);
+          const arr = Array.isArray(r?.data) ? r.data : [];
+          state.p2pEtaLoadedStopIds.add(stopId);
+          for (const m of state.p2pLastData.liveMatches) {
+            if (m.fromStopId !== stopId) continue;
+            m.etaLoaded = true;
+            const hits = arr.filter(e =>
+              e && String(e.route || "").toUpperCase() === m.route
+              && String(e.dir || "").toUpperCase() === m.bound
+              && String(e.service_type || "1") === m.svc
+            );
+            const valid = sortValidEtas(hits);
+            if (valid.length > 0) {
+              m.nextMin = Math.max(0, valid[0].mins);
+              const co = String(valid[0].raw?.co || "").toUpperCase() === "LWB" ? "龍運" : "九巴";
+              if (!m.sub.startsWith(co + " · ")) m.sub = `${co} · ${m.sub}`;
+            } else {
+              m.nextMin = null;
+            }
+          }
+          for (const tr of (state.p2pLastData.transferMatches || [])) {
+            if (tr.leg1.fromStopId !== stopId) continue;
+            tr.leg1.etaLoaded = true;
+            const hits = arr.filter(e =>
+              e && String(e.route || "").toUpperCase() === tr.leg1.route
+              && String(e.dir || "").toUpperCase() === tr.leg1.bound
+              && String(e.service_type || "1") === tr.leg1.svc
+            );
+            const valid = sortValidEtas(hits);
+            tr.leg1.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
+          }
+          renderP2pResults(
+            state.p2pLastData.liveMatches,
+            state.p2pLastData.terminusMatches,
+            state.p2pLastData.fromLabel,
+            state.p2pLastData.toLabel,
+            state.p2pLastData.transferMatches || []
+          );
+        } catch {
+          showToast("暫未能載入此站班次");
+        }
+      }
+
+      async function refreshP2pEtasOnly() {
+        if (!state.p2pLastData || state.p2pEtaLoadedStopIds.size === 0) return;
+        const stopIds = Array.from(state.p2pEtaLoadedStopIds).slice(0, 12);
+        const etaByStop = new Map();
+        await mapWithConcurrency(stopIds, ETA_CONCURRENCY, async stopId => {
+          try {
+            const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, 7000);
+            etaByStop.set(stopId, Array.isArray(r?.data) ? r.data : []);
+          } catch {
+            // keep old ETA on failure
+          }
+        });
+        for (const m of state.p2pLastData.liveMatches) {
+          const arr = etaByStop.get(m.fromStopId);
+          if (!Array.isArray(arr)) continue;
+          m.etaLoaded = true;
+          const hits = arr.filter(e =>
+            e && String(e.route || "").toUpperCase() === m.route
+            && String(e.dir || "").toUpperCase() === m.bound
+            && String(e.service_type || "1") === m.svc
+          );
+          const valid = sortValidEtas(hits);
+          if (valid.length > 0) {
+            m.nextMin = Math.max(0, valid[0].mins);
+          } else {
+            m.nextMin = null;
+          }
+        }
+        for (const tr of (state.p2pLastData.transferMatches || [])) {
+          const arr = etaByStop.get(tr.leg1.fromStopId);
+          if (!Array.isArray(arr)) continue;
+          tr.leg1.etaLoaded = true;
+          const hits = arr.filter(e =>
+            e && String(e.route || "").toUpperCase() === tr.leg1.route
+            && String(e.dir || "").toUpperCase() === tr.leg1.bound
+            && String(e.service_type || "1") === tr.leg1.svc
+          );
+          const valid = sortValidEtas(hits);
+          tr.leg1.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
+        }
+        if (state.mode === "p2p" && state.p2pLastData) {
+          renderP2pResults(
+            state.p2pLastData.liveMatches,
+            state.p2pLastData.terminusMatches,
+            state.p2pLastData.fromLabel,
+            state.p2pLastData.toLabel,
+            state.p2pLastData.transferMatches || []
+          );
+        }
+      }
+
+      async function searchPointToPoint(rawFrom, rawTo) {
+        const fromQ = String(rawFrom || "").trim();
+        const toQ = String(rawTo || "").trim();
+        if (!fromQ || !toQ) {
+          showToast("請輸入出發地及目的地");
+          return;
+        }
+        if (placeAbortCtrl) placeAbortCtrl.abort();
+        placeAbortCtrl = new AbortController();
+        const signal = placeAbortCtrl.signal;
+
+        state.mode = "p2p";
+        state.p2pFrom = fromQ;
+        state.p2pTo = toQ;
+        updateBusHeaderControls();
+
+        const box = document.getElementById("bus-stops-container");
+        const meta = document.getElementById("bus-status-text");
+        meta.textContent = state.kmbRouteStopIndex ? "配對路線中…" : "首次建立索引（只下載一次，之後離線快取）…";
+        renderSkeleton(box, 1, 5);
+
+        try {
+          const [stops, kmbRoutes, ctbRoutes, nlbRoutes, rsIdx] = await Promise.all([
+            ensureKmbStops(signal),
+            ensureKmbRoutes(signal),
+            ensureCtbAllRoutes(signal),
+            ensureNlbRoutes(signal).catch(() => []),
+            ensureKmbRouteStopIndex(signal)
+          ]);
+          if (signal.aborted) return;
+
+          const kmbDestMap = new Map();
+          for (const r of kmbRoutes) {
+            kmbDestMap.set(`${r.route}|${r.bound}|${r.service_type}`, r.dest_tc || "");
+          }
+
+          let fromStops = matchKmbStopsByQuery(stops, fromQ, 18);
+          let toStops = matchKmbStopsByQuery(stops, toQ, 18);
+          let originAnchor = (fromQ === "目前位置" || fromQ === state.locName)
+            ? { lat: state.lat, lon: state.lon }
+            : (fromStops.length > 0 ? { lat: fromStops[0].lat, lon: fromStops[0].lon } : null);
+
+          const coordTasks = [];
+          if (fromStops.length === 0) {
+            coordTasks.push(resolvePlaceCoordHint(fromQ, signal).then(c => {
+              if (!c) return;
+              originAnchor = c;
+              fromStops = stops
+                .map(s => ({ s, d: mathEngine.haversine(c.lat, c.lon, s.lat, s.lon) }))
+                .filter(x => x.d <= 550)
+                .sort((a, b) => a.d - b.d)
+                .slice(0, 14)
+                .map(x => x.s);
+            }).catch(() => {}));
+          }
+          if (toStops.length === 0) {
+            coordTasks.push(resolvePlaceCoordHint(toQ, signal).then(c => {
+              if (!c) return;
+              toStops = stops
+                .map(s => ({ s, d: mathEngine.haversine(c.lat, c.lon, s.lat, s.lon) }))
+                .filter(x => x.d <= 550)
+                .sort((a, b) => a.d - b.d)
+                .slice(0, 14)
+                .map(x => x.s);
+            }).catch(() => {}));
+          }
+          if (coordTasks.length > 0) await Promise.all(coordTasks);
+          if (signal.aborted) return;
+
+          // Build inverted index lookup for destination stops
+          const toByRoute = new Map();
+          for (const st of toStops) {
+            const entries = rsIdx[st.stop];
+            if (!Array.isArray(entries)) continue;
+            for (const ent of entries) {
+              const [route, bound, svc, seq] = ent;
+              const k = `${route}|${bound}|${svc}`;
+              if (!toByRoute.has(k)) toByRoute.set(k, []);
+              toByRoute.get(k).push({ stop: st, seq });
+            }
+          }
+
+          // Match all KMB/LWB routes with boarding distance from origin anchor
+          const matchedByRoute = new Map();
+          for (const st of fromStops) {
+            const entries = rsIdx[st.stop];
+            if (!Array.isArray(entries)) continue;
+            const boardDist = (originAnchor && Number.isFinite(st.lat) && Number.isFinite(st.lon))
+              ? mathEngine.haversine(originAnchor.lat, originAnchor.lon, st.lat, st.lon)
+              : null;
+
+            for (const ent of entries) {
+              const [route, bound, svc, fromSeq] = ent;
+              const k = `${route}|${bound}|${svc}`;
+              const destList = toByRoute.get(k);
+              if (!destList) continue;
+              const validDest = destList.filter(t => t.seq > fromSeq);
+              if (validDest.length === 0) continue;
+              validDest.sort((a, b) => a.seq - b.seq);
+              const bestTo = validDest[0];
+              const stopDiff = bestTo.seq - fromSeq;
+
+              const groupKey = `${route}|${bound}`;
+              const prev = matchedByRoute.get(groupKey);
+              const isBetter = !prev
+                || (svc === "1" && prev.svc !== "1")
+                || (svc === prev.svc && stopDiff < prev.stopDiff)
+                || (svc === prev.svc && stopDiff === prev.stopDiff && (boardDist ?? 1e9) < (prev.boardDist ?? 1e9));
+              if (isBetter) {
+                const destName = kmbDestMap.get(k) || bestTo.stop.name_tc || "";
+                matchedByRoute.set(groupKey, {
+                  op: "KMB",
+                  route,
+                  bound,
+                  svc,
+                  fromStopId: st.stop,
+                  boardDist: Number.isFinite(boardDist) ? boardDist : null,
+                  title: `${st.name_tc || fromQ} → ${bestTo.stop.name_tc || toQ}`,
+                  sub: `${svc !== "1" ? "特別班次 · " : ""}往 ${destName}`,
+                  stopDiff,
+                  nextMin: null
+                });
+              }
+            }
+          }
+
+          // Pre-sort by regular service & fewest stops, then fetch live ETAs for top unique boarding stops (low-data cap: 10 stops)
+          const kmbMatches = Array.from(matchedByRoute.values()).map(m => ({ ...m, etaLoaded: false })).sort((a, b) => {
+            if ((a.svc === "1") !== (b.svc === "1")) return a.svc === "1" ? -1 : 1;
+            if (a.stopDiff !== b.stopDiff) return a.stopDiff - b.stopDiff;
+            return (a.boardDist ?? 1e9) - (b.boardDist ?? 1e9);
+          });
+
+          state.p2pEtaLoadedStopIds = new Set();
+          const uniqueBoardStopIds = Array.from(new Set(kmbMatches.slice(0, 20).map(m => m.fromStopId))).slice(0, P2P_AUTO_ETA_STOP_CAP);
+          if (uniqueBoardStopIds.length > 0) {
+            const etaByStop = new Map();
+            await mapWithConcurrency(uniqueBoardStopIds, ETA_CONCURRENCY, async stopId => {
+              try {
+                const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, 7000, signal);
+                etaByStop.set(stopId, Array.isArray(r?.data) ? r.data : []);
+                state.p2pEtaLoadedStopIds.add(stopId);
+              } catch (err) {
+                if (err && err.name === "AbortError") throw err;
+              }
+            });
+            for (const m of kmbMatches) {
+              const arr = etaByStop.get(m.fromStopId);
+              if (!Array.isArray(arr)) continue;
+              m.etaLoaded = true;
+              const hits = arr.filter(e =>
+                e && String(e.route || "").toUpperCase() === m.route
+                && String(e.dir || "").toUpperCase() === m.bound
+                && String(e.service_type || "1") === m.svc
+              );
+              const valid = sortValidEtas(hits);
+              if (valid.length > 0) {
+                m.nextMin = Math.max(0, valid[0].mins);
+                const co = String(valid[0].raw?.co || "").toUpperCase() === "LWB" ? "龍運" : "九巴";
+                if (!m.sub.startsWith(co + " · ")) m.sub = `${co} · ${m.sub}`;
+              }
+            }
+          }
+
+          // Match CTB & NLB terminus pairs
+          const fl = fromQ.toLowerCase();
+          const tl = toQ.toLowerCase();
+          const terminusMatches = [];
+          const seenTerm = new Set();
+          const pushTerm = (op, route, title, sub) => {
+            const k = `${op}|${route}`;
+            if (seenTerm.has(k)) return;
+            seenTerm.add(k);
+            terminusMatches.push({ op, route, title, sub });
+          };
+          const matchesAny = (tc, en, q, ql) =>
+            String(tc || "").includes(q) || String(en || "").toLowerCase().includes(ql);
+
+          for (const r of ctbRoutes) {
+            const f1 = matchesAny(r.orig_tc, r.orig_en, fromQ, fl);
+            const t1 = matchesAny(r.dest_tc, r.dest_en, toQ, tl);
+            const f2 = matchesAny(r.dest_tc, r.dest_en, fromQ, fl);
+            const t2 = matchesAny(r.orig_tc, r.orig_en, toQ, tl);
+            if ((f1 && t1) || (f2 && t2)) {
+              pushTerm("CTB", r.route, `${r.orig_tc} ↔ ${r.dest_tc}`, "城巴 · 總站往來");
+            }
+          }
+          for (const r of nlbRoutes) {
+            const parts = String(r.name_tc || "").split(">");
+            if (parts.length >= 2) {
+              const orig = parts[0].trim();
+              const dest = parts[parts.length - 1].trim();
+              if (orig.includes(fromQ) && dest.includes(toQ)) {
+                pushTerm("NLB", r.routeNo, `${orig} → ${dest}`, "嶼巴 · 總站直達");
+              }
+            }
+          }
+
+          const stopsById = new Map(stops.map(s => [s.stop, s]));
+          const transferMatches = findOneTransferMatches(fromStops, toStops, rsIdx, stopsById, kmbDestMap, 12);
+
+          // If we still have budget in the 6-stop cap (e.g. few direct routes), fetch leg1 ETAs for top transfers
+          if (kmbMatches.length < 3 && transferMatches.length > 0) {
+            const trStopIds = Array.from(new Set(transferMatches.slice(0, 8).map(t => t.leg1.fromStopId)))
+              .filter(id => !state.p2pEtaLoadedStopIds.has(id))
+              .slice(0, Math.max(0, P2P_AUTO_ETA_STOP_CAP - state.p2pEtaLoadedStopIds.size));
+            if (trStopIds.length > 0) {
+              const trEtaByStop = new Map();
+              await mapWithConcurrency(trStopIds, ETA_CONCURRENCY, async stopId => {
+                try {
+                  const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, 7000, signal);
+                  trEtaByStop.set(stopId, Array.isArray(r?.data) ? r.data : []);
+                  state.p2pEtaLoadedStopIds.add(stopId);
+                } catch (err) {
+                  if (err && err.name === "AbortError") throw err;
+                }
+              });
+              for (const tr of transferMatches) {
+                const arr = trEtaByStop.get(tr.leg1.fromStopId);
+                if (!Array.isArray(arr)) continue;
+                tr.leg1.etaLoaded = true;
+                const hits = arr.filter(e =>
+                  e && String(e.route || "").toUpperCase() === tr.leg1.route
+                  && String(e.dir || "").toUpperCase() === tr.leg1.bound
+                  && String(e.service_type || "1") === tr.leg1.svc
+                );
+                const valid = sortValidEtas(hits);
+                tr.leg1.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
+              }
+            }
+          }
+
+          state.p2pShowTransfers = (kmbMatches.length < 3 && transferMatches.length > 0);
+          terminusMatches.sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true }));
+          renderP2pResults(kmbMatches, terminusMatches, fromQ, toQ, transferMatches);
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          meta.textContent = "查詢失敗";
+          box.setAttribute("aria-busy", "false");
+          clearEl(box);
+          box.appendChild(makeEl("div", "empty", `未能搜尋點對點路線（${err && err.message ? err.message : "網絡錯誤"}）。`));
+        }
+      }
+
+      function hidePlaceResults() {
+        const el = document.getElementById("place-results");
+        if (el) {
+          el.hidden = true;
+          clearEl(el);
+        }
+      }
+
+      function selectLocation(item) {
+        if (placeAbortCtrl) { placeAbortCtrl.abort(); placeAbortCtrl = null; }
+        if (routeAbortCtrl) { routeAbortCtrl.abort(); routeAbortCtrl = null; }
+        state.lat = clampHkCoord(item.lat, HK_BOUNDS.minLat, HK_BOUNDS.maxLat, 22.3193);
+        state.lon = clampHkCoord(item.lon, HK_BOUNDS.minLon, HK_BOUNDS.maxLon, 114.1694);
+        state.locName = String(item.name || "所選地點").slice(0, 18);
+        state.hasGps = false;
+        savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName });
+        hidePlaceResults();
+        state.mode = "nearby";
+        state.activeRoute = "";
+        state.routeFilter = "";
+        document.getElementById("route-filter").value = "";
+        syncClearSearchBtn();
+        updateBusHeaderControls();
+        renderFavoritesStrip();
+        fetchAqhi();
+        fetchNearbyBuses(false);
+        showToast(`已切換至 ${state.locName}`);
+      }
+
+      function renderPlaceResults(items, query) {
+        const el = document.getElementById("place-results");
+        if (!el) return;
+        clearEl(el);
+        el.hidden = false;
+        if (!Array.isArray(items) || items.length === 0) {
+          el.appendChild(makeEl("div", "place-empty", `找不到與「${query}」相符的地點，請嘗試輸入地區或主要建築名稱。`));
+          return;
+        }
+        for (const item of items.slice(0, 8)) {
+          const btn = makeEl("button", "place-item");
+          btn.type = "button";
+          const main = makeEl("div", "place-item-main");
+          main.appendChild(makeEl("div", "place-item-name", item.name));
+          if (item.sub) main.appendChild(makeEl("div", "place-item-sub", item.sub));
+          btn.appendChild(main);
+          btn.appendChild(makeEl("span", "place-tag" + (item.source === "stop" ? " stop" : ""), item.source === "stop" ? "巴士站" : "地點"));
+          btn.addEventListener("click", () => selectLocation(item));
+          el.appendChild(btn);
+        }
+      }
+
+      function renderPlaceMatchedRoutes(routes, query) {
+        const box = document.getElementById("bus-stops-container");
+        const meta = document.getElementById("bus-status-text");
+        const titleEl = document.getElementById("bus-title-text");
+        clearEl(box);
+        box.setAttribute("aria-busy", "false");
+        titleEl.textContent = `往來「${query}」巴士`;
+        meta.textContent = `${routes.length} 條路線`;
+        document.getElementById("btn-back").hidden = false;
+        document.getElementById("btn-pin").hidden = true;
+        document.getElementById("radius-seg").hidden = true;
+
+        if (!Array.isArray(routes) || routes.length === 0) {
+          box.appendChild(makeEl("div", "empty", `找不到總站包含「${query}」的巴士路線；您可點選上方搜尋結果的車站或地點查看附近班次。`));
+          return;
+        }
+
+        const blk = makeEl("article", "stop-block single-span");
+        const bar = makeEl("div", "stop-bar");
+        bar.appendChild(makeEl("div", "stop-name", `相關九巴／龍運／城巴／嶼巴路線（點選查看即時到站）`));
+        bar.appendChild(makeEl("div", "stop-dist", `${Math.min(routes.length, 40)} / ${routes.length}`));
+        blk.appendChild(bar);
+
+        for (const r of routes.slice(0, 40)) {
+          const card = makeEl("button", "place-route-card");
+          card.type = "button";
+          const isCtb = r.op === "CTB";
+          const isNlb = r.op === "NLB";
+          const pillCls = isCtb ? "dir-route-mini ctb" : (isNlb ? "dir-route-mini nlb" : "dir-route-mini");
+          card.appendChild(makeEl("span", pillCls, r.route));
+
+          const info = makeEl("div", "place-route-info");
+          info.appendChild(makeEl("div", "place-route-title", r.title));
+          const opName = isCtb ? "城巴" : (isNlb ? "嶼巴" : "九巴 / 龍運");
+          info.appendChild(makeEl("div", "place-route-sub", opName));
+          card.appendChild(info);
+
+          card.appendChild(makeEl("span", "eta-next", "查看 →"));
+
+          card.addEventListener("click", () => {
+            hidePlaceResults();
+            document.getElementById("route-filter").value = r.route;
+            state.routeFilter = r.route;
+            syncClearSearchBtn();
+            state.expandedSections.clear();
+            state.shownSpecials.clear();
+            state.activeDirTab = null;
+            lookupDirectRoute(r.route);
+          });
+          blk.appendChild(card);
+        }
+        box.appendChild(blk);
+      }
+
+      async function searchLocations(rawQuery) {
+        const q = String(rawQuery || "").trim();
+        if (!q) {
+          hidePlaceResults();
+          return;
+        }
+        if (placeAbortCtrl) placeAbortCtrl.abort();
+        placeAbortCtrl = new AbortController();
+        const signal = placeAbortCtrl.signal;
+        state.lastPlaceQuery = q;
+
+        const el = document.getElementById("place-results");
+        if (el) {
+          clearEl(el);
+          el.hidden = false;
+          el.appendChild(makeEl("div", "place-empty", "搜尋地點及巴士路線中…"));
+        }
+
+        const box = document.getElementById("bus-stops-container");
+        renderSkeleton(box, 1, 5);
+
+        const placeResults = [];
+        const seenNames = new Set();
+        const pushUniquePlace = item => {
+          if (!item || !item.name) return;
+          if (item.lat < HK_BOUNDS.minLat || item.lat > HK_BOUNDS.maxLat || item.lon < HK_BOUNDS.minLon || item.lon > HK_BOUNDS.maxLon) return;
+          const k = `${item.name}|${item.lat.toFixed(3)}|${item.lon.toFixed(3)}`;
+          if (seenNames.has(k)) return;
+          seenNames.add(k);
+          placeResults.push(item);
+        };
+
+        const ql = q.toLowerCase();
+        const matchedRoutes = [];
+        const seenRouteKeys = new Set();
+        const pushRoute = (op, route, title) => {
+          const k = `${op}|${route}`;
+          if (seenRouteKeys.has(k)) return;
+          seenRouteKeys.add(k);
+          matchedRoutes.push({ op, route, title });
+        };
+
+        const kmbRouteTask = (async () => {
+          try {
+            const routes = await ensureKmbRoutes(signal);
+            for (const r of routes) {
+              if (r.service_type !== "1") continue;
+              const hayTc = `${r.orig_tc} ${r.dest_tc}`;
+              const hayEn = `${r.orig_en} ${r.dest_en}`.toLowerCase();
+              if (hayTc.includes(q) || hayEn.includes(ql)) {
+                pushRoute("KMB", r.route, `${r.orig_tc || "?"} ↔ ${r.dest_tc || "?"}`);
+              }
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+          }
+        })();
+
+        const ctbRouteTask = (async () => {
+          try {
+            const routes = await ensureCtbAllRoutes(signal);
+            for (const r of routes) {
+              const hayTc = `${r.orig_tc} ${r.dest_tc}`;
+              const hayEn = `${r.orig_en} ${r.dest_en}`.toLowerCase();
+              if (hayTc.includes(q) || hayEn.includes(ql)) {
+                pushRoute("CTB", r.route, `${r.orig_tc || "?"} ↔ ${r.dest_tc || "?"}`);
+              }
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+          }
+        })();
+
+        const nlbRouteTask = (async () => {
+          try {
+            const routes = await ensureNlbRoutes(signal);
+            for (const r of routes) {
+              if (String(r.name_tc || "").includes(q) || String(r.name_tc || "").toLowerCase().includes(ql)) {
+                pushRoute("NLB", r.routeNo, String(r.name_tc || r.routeNo).replace(/>/g, " → "));
+              }
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+          }
+        })();
+
+        const mapTask = (async () => {
+          try {
+            const url = `https://www.map.gov.hk/gs/api/v1.0.0/locationSearch?q=${encodeURIComponent(q)}`;
+            const arr = await fetchJsonSafe(url, 6000, signal);
+            if (!Array.isArray(arr)) return;
+            for (const entry of arr.slice(0, 6)) {
+              const x = safeNum(entry?.x, null);
+              const y = safeNum(entry?.y, null);
+              if (x === null || y === null) continue;
+              const coord = mathEngine.hk80ToWgs84(x, y);
+              const name = String(entry.nameZH || entry.nameEN || "").trim();
+              const sub = String(entry.addressZH || entry.districtZH || entry.addressEN || entry.districtEN || "").trim();
+              if (name) pushUniquePlace({ name, sub, lat: coord.lat, lon: coord.lon, source: "map" });
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+          }
+        })();
+
+        const stopTask = (async () => {
+          try {
+            const stops = await ensureKmbStops(signal);
+            const hits = [];
+            for (const s of stops) {
+              const tc = String(s.name_tc || "");
+              const en = String(s.name_en || "");
+              if (tc.includes(q) || en.toLowerCase().includes(ql)) {
+                hits.push(s);
+                if (hits.length >= 30) break;
+              }
+            }
+            const usedStopBase = new Set();
+            for (const h of hits) {
+              const base = String(h.name_tc || h.name_en || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+              if (usedStopBase.has(base)) continue;
+              usedStopBase.add(base);
+              pushUniquePlace({ name: h.name_tc || h.name_en, sub: h.name_en || "", lat: h.lat, lon: h.lon, source: "stop" });
+              if (placeResults.length >= 10) break;
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") throw err;
+          }
+        })();
+
+        try {
+          await Promise.all([kmbRouteTask, ctbRouteTask, nlbRouteTask, mapTask, stopTask]);
+          if (signal.aborted) return;
+          renderPlaceResults(placeResults, q);
+          matchedRoutes.sort((a, b) => a.route.localeCompare(b.route, undefined, { numeric: true }));
+          state.mode = "place";
+          renderPlaceMatchedRoutes(matchedRoutes, q);
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          renderPlaceResults(placeResults, q);
+          renderPlaceMatchedRoutes(matchedRoutes, q);
+        }
+      }
+
       async function ensureKmbStops(signal) {
         if (state.kmbStops && state.kmbStops.length > 0) return state.kmbStops;
         const cached = await idbCache.get("kmb_stops", STOP_CACHE_TTL_MS);
@@ -2383,7 +4584,7 @@
 
       async function ensureKmbRoutes(signal) {
         if (state.kmbRoutes && state.kmbRoutes.length > 0) return state.kmbRoutes;
-        const cached = await idbCache.get("kmb_routes", STOP_CACHE_TTL_MS);
+        const cached = await idbCache.get("kmb_routes_v2", STOP_CACHE_TTL_MS);
         if (Array.isArray(cached) && cached.length > 0) {
           state.kmbRoutes = cached;
           return cached;
@@ -2396,12 +4597,45 @@
               route: String(r.route || "").trim().toUpperCase(),
               bound: String(r.bound || "").toUpperCase(),
               service_type: String(r.service_type || "1"),
-              dest_tc: String(r.dest_tc || "")
+              orig_tc: String(r.orig_tc || ""),
+              orig_en: String(r.orig_en || ""),
+              dest_tc: String(r.dest_tc || ""),
+              dest_en: String(r.dest_en || "")
             }))
             .filter(r => r.route && (r.bound === "O" || r.bound === "I"));
           if (parsed.length > 0) {
             state.kmbRoutes = parsed;
-            idbCache.set("kmb_routes", parsed);
+            idbCache.set("kmb_routes_v2", parsed);
+          }
+          return parsed;
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+          return [];
+        }
+      }
+
+      async function ensureCtbAllRoutes(signal) {
+        if (state.ctbAllRoutes && state.ctbAllRoutes.length > 0) return state.ctbAllRoutes;
+        const cached = await idbCache.get("ctb_all_routes_v1", STOP_CACHE_TTL_MS);
+        if (Array.isArray(cached) && cached.length > 0) {
+          state.ctbAllRoutes = cached;
+          return cached;
+        }
+        try {
+          const res = await fetchJsonSafe("https://rt.data.gov.hk/v2/transport/citybus/route/CTB", 15000, signal);
+          const raw = Array.isArray(res?.data) ? res.data : [];
+          const parsed = raw
+            .map(r => ({
+              route: String(r.route || "").trim().toUpperCase(),
+              orig_tc: String(r.orig_tc || ""),
+              orig_en: String(r.orig_en || ""),
+              dest_tc: String(r.dest_tc || ""),
+              dest_en: String(r.dest_en || "")
+            }))
+            .filter(r => r.route);
+          if (parsed.length > 0) {
+            state.ctbAllRoutes = parsed;
+            idbCache.set("ctb_all_routes_v1", parsed);
           }
           return parsed;
         } catch (err) {
@@ -2412,6 +4646,18 @@
 
       async function fetchKmbStopDetail(stopId, stopMap, seq = 0, signal = null) {
         if (stopMap.has(stopId)) return stopMap.get(stopId);
+        if (state.kmbStopMemCache.has(stopId)) {
+          const hit = state.kmbStopMemCache.get(stopId);
+          stopMap.set(stopId, hit);
+          return hit;
+        }
+        const cacheKey = `kmb_stop:${stopId}`;
+        const cached = await idbCache.get(cacheKey, STOP_CACHE_TTL_MS * 7);
+        if (cached && cached.stop) {
+          state.kmbStopMemCache.set(stopId, cached);
+          stopMap.set(stopId, cached);
+          return cached;
+        }
         try {
           const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop/${encodeURIComponent(stopId)}`, 9000, signal);
           const d = r?.data;
@@ -2423,6 +4669,8 @@
               lat: safeNum(d.lat, null),
               lon: safeNum(d.long, null)
             };
+            state.kmbStopMemCache.set(stopId, info);
+            idbCache.set(cacheKey, info);
             stopMap.set(stopId, info);
             return info;
           }
@@ -2505,13 +4753,14 @@
           bar.appendChild(makeEl("div", "stop-dist", `${Math.round(dist)}m`));
           blk.appendChild(bar);
 
-          const sorted = Array.from(map.values())
+          const allSorted = Array.from(map.values())
             .map(g => {
               const valid = sortValidEtas(g.etas);
               return { ...g, valid, nextMin: valid.length ? valid[0].mins : 999 };
             })
-            .sort((a, b) => a.nextMin - b.nextMin)
-            .slice(0, 6);
+            .sort((a, b) => a.nextMin - b.nextMin);
+          const isStopExpanded = state.expandedNearbyStops.has(stop.stop);
+          const sorted = isStopExpanded ? allSorted : allSorted.slice(0, 6);
 
           for (const g of sorted) {
             const row = makeEl("div", "eta-row");
@@ -2542,6 +4791,19 @@
             row.appendChild(mid);
             row.appendChild(renderEtaRight(g.valid));
             blk.appendChild(row);
+          }
+          if (allSorted.length > 6) {
+            const moreBtn = makeEl("button", "stop-more-btn", isStopExpanded ? "收合至頭 6 條路線" : `顯示全部 ${allSorted.length} 條路線`);
+            moreBtn.type = "button";
+            moreBtn.addEventListener("click", () => {
+              if (state.expandedNearbyStops.has(stop.stop)) {
+                state.expandedNearbyStops.delete(stop.stop);
+              } else {
+                state.expandedNearbyStops.add(stop.stop);
+              }
+              if (Array.isArray(state.lastBusResults)) renderStopCards(state.lastBusResults);
+            });
+            blk.appendChild(moreBtn);
           }
           blocks.push(blk);
         }
@@ -2594,15 +4856,20 @@
 
         const sections = await Promise.all(
           matched.map(async r => {
-            const stopRes = await fetchJsonSafe(
-              `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${encodeURIComponent(r.routeId)}`,
-              10000,
-              signal
-            ).catch(err => {
-              if (err && err.name === "AbortError") throw err;
-              return null;
-            });
-            const stops = Array.isArray(stopRes?.stops) ? stopRes.stops : [];
+            const nlbRsKey = `nlb_rs:${r.routeId}`;
+            let stops = await idbCache.get(nlbRsKey, STOP_CACHE_TTL_MS);
+            if (!Array.isArray(stops) || stops.length === 0) {
+              const stopRes = await fetchJsonSafe(
+                `https://rt.data.gov.hk/v2/transport/nlb/stop.php?action=list&routeId=${encodeURIComponent(r.routeId)}`,
+                10000,
+                signal
+              ).catch(err => {
+                if (err && err.name === "AbortError") throw err;
+                return null;
+              });
+              stops = Array.isArray(stopRes?.stops) ? stopRes.stops : [];
+              if (stops.length > 0) idbCache.set(nlbRsKey, stops);
+            }
             if (stops.length === 0) return null;
             const parts = r.name_tc.split(">");
             const destHint = parts.length > 1 ? parts[parts.length - 1].trim() : r.name_tc;
@@ -2659,12 +4926,17 @@
 
         const results = await Promise.all(
           targets.map(async t => {
-            const url = `https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${encodeURIComponent(route)}/${t.dir}/${encodeURIComponent(t.serviceType)}`;
-            const res = await fetchJsonSafe(url, 10000, signal).catch(err => {
-              if (err && err.name === "AbortError") throw err;
-              return null;
-            });
-            const list = Array.isArray(res?.data) ? res.data : [];
+            const rsKey = `kmb_rs:${route}:${t.dir}:${t.serviceType}`;
+            let list = await idbCache.get(rsKey, STOP_CACHE_TTL_MS);
+            if (!Array.isArray(list) || list.length === 0) {
+              const url = `https://data.etabus.gov.hk/v1/transport/kmb/route-stop/${encodeURIComponent(route)}/${t.dir}/${encodeURIComponent(t.serviceType)}`;
+              const res = await fetchJsonSafe(url, 10000, signal).catch(err => {
+                if (err && err.name === "AbortError") throw err;
+                return null;
+              });
+              list = Array.isArray(res?.data) ? res.data : [];
+              if (list.length > 0) idbCache.set(rsKey, list);
+            }
             if (list.length === 0) return null;
             const labelBase = t.dirCode === "O" ? "去程" : "回程";
             const label = t.serviceType !== "1" ? `${labelBase}（特別班）` : labelBase;
@@ -2702,19 +4974,23 @@
 
       async function buildCtbSections(route, signal) {
         const base = `https://rt.data.gov.hk/v2/transport/citybus/route-stop/CTB/${encodeURIComponent(route)}`;
-        const [meta, outRes, inRes] = await Promise.all([
+        const fetchDirStops = async dir => {
+          const rsKey = `ctb_rs:${route}:${dir}`;
+          const cached = await idbCache.get(rsKey, STOP_CACHE_TTL_MS);
+          if (Array.isArray(cached) && cached.length > 0) return cached;
+          const res = await fetchJsonSafe(`${base}/${dir}`, 10000, signal).catch(err => {
+            if (err && err.name === "AbortError") throw err;
+            return null;
+          });
+          const list = Array.isArray(res?.data) ? res.data : [];
+          if (list.length > 0) idbCache.set(rsKey, list);
+          return list;
+        };
+        const [meta, outList, inList] = await Promise.all([
           fetchCtbRouteMeta(route, signal),
-          fetchJsonSafe(`${base}/outbound`, 10000, signal).catch(err => {
-            if (err && err.name === "AbortError") throw err;
-            return null;
-          }),
-          fetchJsonSafe(`${base}/inbound`, 10000, signal).catch(err => {
-            if (err && err.name === "AbortError") throw err;
-            return null;
-          })
+          fetchDirStops("outbound"),
+          fetchDirStops("inbound")
         ]);
-        const outList = Array.isArray(outRes?.data) ? outRes.data : [];
-        const inList = Array.isArray(inRes?.data) ? inRes.data : [];
         return [
           { operator: "CTB", dirCode: "O", serviceType: "1", destHint: meta.dest_tc, label: "去程", key: "CTB_outbound", list: outList },
           { operator: "CTB", dirCode: "I", serviceType: "1", destHint: meta.orig_tc, label: "回程", key: "CTB_inbound", list: inList }
@@ -2723,6 +4999,7 @@
 
       async function lookupDirectRoute(rawRoute, options = {}) {
         const silent = !!options.silent;
+        const onlyKey = options.onlySectionKey || null;
         const route = String(rawRoute || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
         if (!route) {
           exitRouteMode();
@@ -2737,6 +5014,7 @@
           state.activeDirTab = null;
           state.shownSpecials.clear();
           state.expandedSections.clear();
+          state.routeCache = null;
         }
         state.mode = "route";
         state.activeRoute = route;
@@ -2753,12 +5031,18 @@
         }
 
         try {
-          const [kmbSections, ctbSections, nlbSections] = await Promise.all([
-            buildKmbSections(route, signal),
-            buildCtbSections(route, signal),
-            buildNlbSections(route, signal)
-          ]);
-          const allSections = [...kmbSections, ...ctbSections, ...nlbSections];
+          const reuseCache = onlyKey && state.routeCache && state.routeCache.route === route;
+          let allSections;
+          if (reuseCache) {
+            allSections = state.routeCache.allSections;
+          } else {
+            const [kmbSections, ctbSections, nlbSections] = await Promise.all([
+              buildKmbSections(route, signal),
+              buildCtbSections(route, signal),
+              buildNlbSections(route, signal)
+            ]);
+            allSections = [...kmbSections, ...ctbSections, ...nlbSections];
+          }
 
           if (allSections.length === 0) {
             meta.textContent = "無資料";
@@ -2769,11 +5053,21 @@
           }
 
           const stopMap = new Map((state.kmbStops || []).map(s => [s.stop, s]));
+          const prevBuiltByKey = new Map(
+            (reuseCache && Array.isArray(state.routeCache.builtSections))
+              ? state.routeCache.builtSections.map(s => [s.key, s])
+              : []
+          );
           const usedOps = new Set();
 
-          // Fetch all sections in parallel with bounded per-stop concurrency
+          // Fetch sections in parallel (or only the single expanded/collapsed section to save data)
           const builtSections = await Promise.all(
             allSections.map(async sec => {
+              if (reuseCache && sec.key !== onlyKey && prevBuiltByKey.has(sec.key)) {
+                const cachedSec = prevBuiltByKey.get(sec.key);
+                usedOps.add(cachedSec.opLabel);
+                return cachedSec;
+              }
               const isCtb = sec.operator === "CTB";
               const isNlb = sec.operator === "NLB";
               const opCls = isCtb ? " ctb" : (isNlb ? " nlb" : "");
@@ -2922,12 +5216,15 @@
                 );
                 expBtn.type = "button";
                 expBtn.addEventListener("click", () => {
-                  if (state.expandedSections.has(sec.key)) {
-                    state.expandedSections.delete(sec.key);
-                  } else {
+                  const willExpand = !state.expandedSections.has(sec.key);
+                  if (willExpand) {
                     state.expandedSections.add(sec.key);
+                  } else {
+                    state.expandedSections.delete(sec.key);
                   }
-                  lookupDirectRoute(route, { silent: false });
+                  expBtn.disabled = true;
+                  expBtn.textContent = willExpand ? "載入全部站點中…" : "收合中…";
+                  lookupDirectRoute(route, { silent: true, onlySectionKey: sec.key });
                 });
                 blk.appendChild(expBtn);
               }
@@ -2945,6 +5242,7 @@
           );
 
           if (signal.aborted) return;
+          state.routeCache = { route, allSections, builtSections };
 
           const mainSections = builtSections.filter(x => !x.isSpecial || x.hasAnyEta || state.shownSpecials.has(x.key));
           const hiddenSpecials = builtSections.filter(x => x.isSpecial && !x.hasAnyEta && !state.shownSpecials.has(x.key));
@@ -2958,6 +5256,11 @@
               if (!state.activeDirTab || (state.activeDirTab !== "all" && !mainSections.some(s => s.key === state.activeDirTab))) {
                 state.activeDirTab = isMobile ? mainSections[0].key : "all";
               }
+              const orderedTabs = [...mainSections].sort((a, b) => {
+                if (a.hasAnyEta !== b.hasAnyEta) return a.hasAnyEta ? -1 : 1;
+                if (a.isSpecial !== b.isSpecial) return a.isSpecial ? 1 : -1;
+                return 0;
+              });
               const tabs = makeEl("div", "dir-tabs");
               tabs.setAttribute("role", "tablist");
               tabs.setAttribute("aria-label", "切換方向");
@@ -2972,10 +5275,10 @@
               });
               tabs.appendChild(allTab);
 
-              for (const sec of mainSections) {
+              for (const sec of orderedTabs) {
                 const active = state.activeDirTab === sec.key;
                 const label = usedOps.size > 1 ? `${sec.opLabel} ${sec.tabLabel}` : sec.tabLabel;
-                const tab = makeEl("button", "dir-tab" + (active ? " active" : "") + (sec.isSpecial ? " special" : ""), label);
+                const tab = makeEl("button", "dir-tab" + (active ? " active" : "") + (sec.isSpecial ? " special" : "") + (!sec.hasAnyEta ? " no-eta" : ""), label);
                 tab.type = "button";
                 tab.setAttribute("role", "tab");
                 tab.setAttribute("aria-selected", String(active));
@@ -3016,7 +5319,7 @@
               toggleBtn.addEventListener("click", () => {
                 state.shownSpecials.add(sp.key);
                 state.activeDirTab = sp.key;
-                lookupDirectRoute(route, { silent: true });
+                lookupDirectRoute(route, { silent: true, onlySectionKey: sp.key });
               });
               box.appendChild(toggleBtn);
             }
@@ -3054,7 +5357,7 @@
             if (d <= state.radius) near.push({ stop, dist: d });
           }
           near.sort((a, b) => a.dist - b.dist);
-          const picked = near.slice(0, 6);
+          const picked = near.slice(0, NEARBY_STOP_CAP);
 
           if (picked.length === 0) {
             meta.textContent = `${state.locName} · 0站`;
@@ -3092,12 +5395,21 @@
        * 10. EVENTS & BOOT
        * ===================================================================== */
       async function refreshAll(toast) {
+        const force = !!toast;
         state.countdown = REFRESH_INTERVAL_SEC;
         state.lastRefreshMs = Date.now();
-        const busTask = (state.mode === "route" && state.activeRoute)
-          ? lookupDirectRoute(state.activeRoute, { silent: true })
-          : fetchNearbyBuses(true);
-        const [hkoOk] = await Promise.all([fetchHko(), fetchAqhi(), busTask]);
+        let busTask = Promise.resolve();
+        if (state.mode === "route" && state.activeRoute) {
+          busTask = lookupDirectRoute(state.activeRoute, { silent: true });
+        } else if (state.mode === "p2p" && state.p2pLastData) {
+          busTask = refreshP2pEtasOnly();
+        } else if (state.mode === "place") {
+          // Static route list: skip auto-refresh to save mobile data
+          busTask = Promise.resolve();
+        } else {
+          busTask = fetchNearbyBuses(true);
+        }
+        const [hkoOk] = await Promise.all([fetchHko(force), fetchHkoForecastIfNeeded(force), fetchAqhi(force), busTask]);
 
         const syncEl = document.getElementById("sync-status");
         if (hkoOk) {
@@ -3116,6 +5428,10 @@
 
       function bind() {
         document.getElementById("btn-refresh").addEventListener("click", () => refreshAll(true));
+        document.getElementById("wx-forecast").addEventListener("click", () => {
+          state.forecastExpanded = !state.forecastExpanded;
+          renderWeatherMetrics();
+        });
         document.getElementById("btn-back").addEventListener("click", exitRouteMode);
 
         document.getElementById("btn-theme").addEventListener("click", () => {
@@ -3127,15 +5443,74 @@
         });
 
         document.getElementById("btn-pin").addEventListener("click", () => {
-          if (state.activeRoute) toggleFavorite(state.activeRoute);
+          if (state.mode === "p2p" && state.p2pFrom && state.p2pTo) {
+            toggleFavoriteTrip(state.p2pFrom, state.p2pTo);
+          } else if (state.activeRoute) {
+            toggleFavorite(state.activeRoute);
+          }
+        });
+
+        document.getElementById("search-mode-seg").querySelectorAll(".seg-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.searchMode;
+            if (!["auto", "p2p"].includes(mode)) return;
+            state.searchMode = mode;
+            updateSearchModeUI();
+            if (mode === "p2p") {
+              document.getElementById("p2p-to").focus();
+            } else {
+              hidePlaceResults();
+              document.getElementById("route-filter").focus();
+            }
+          });
+        });
+
+        document.getElementById("btn-p2p-swap").addEventListener("click", () => {
+          const fromEl = document.getElementById("p2p-from");
+          const toEl = document.getElementById("p2p-to");
+          const tmp = fromEl.value;
+          fromEl.value = toEl.value;
+          toEl.value = tmp;
+          syncP2pClearBtns();
+        });
+
+        document.getElementById("btn-p2p-use-loc").addEventListener("click", () => {
+          document.getElementById("p2p-from").value = state.locName || "目前位置";
+          syncP2pClearBtns();
+          document.getElementById("p2p-to").focus();
+        });
+
+        ["p2p-from", "p2p-to"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener("input", syncP2pClearBtns);
+        });
+        document.getElementById("btn-p2p-clear-from").addEventListener("click", () => {
+          const el = document.getElementById("p2p-from");
+          el.value = "";
+          syncP2pClearBtns();
+          el.focus();
+        });
+        document.getElementById("btn-p2p-clear-to").addEventListener("click", () => {
+          const el = document.getElementById("p2p-to");
+          el.value = "";
+          syncP2pClearBtns();
+          el.focus();
+        });
+
+        document.getElementById("p2p-form").addEventListener("submit", e => {
+          e.preventDefault();
+          const fromVal = document.getElementById("p2p-from").value;
+          const toVal = document.getElementById("p2p-to").value;
+          searchPointToPoint(fromVal, toVal);
         });
 
         document.getElementById("btn-clear-search").addEventListener("click", () => {
           const input = document.getElementById("route-filter");
           input.value = "";
           state.routeFilter = "";
+          hidePlaceResults();
           syncClearSearchBtn();
-          if (state.mode === "route") {
+          if (state.mode === "route" || state.mode === "place" || state.mode === "p2p") {
             exitRouteMode();
           } else if (Array.isArray(state.lastBusResults)) {
             renderStopCards(state.lastBusResults);
@@ -3162,13 +5537,25 @@
           const temps = Array.isArray(state.weatherData?.temperature?.data) ? state.weatherData.temperature.data : [];
           const hit = temps.find(x => x.place === state.station);
           state.tempC = hit ? safeNum(hit.value, null) : null;
+          computeStationRainfall();
           renderWeatherMetrics();
           fetchAqhi();
         });
 
         document.getElementById("bus-search-form").addEventListener("submit", e => {
           e.preventDefault();
-          const val = document.getElementById("route-filter").value;
+          const val = document.getElementById("route-filter").value.trim();
+          if (!val) {
+            hidePlaceResults();
+            exitRouteMode();
+            return;
+          }
+          const isPlace = state.searchMode === "auto" && !looksLikeRouteQuery(val);
+          if (isPlace) {
+            searchLocations(val);
+            return;
+          }
+          hidePlaceResults();
           state.expandedSections.clear();
           state.shownSpecials.clear();
           state.activeDirTab = null;
@@ -3178,10 +5565,20 @@
         document.getElementById("route-filter").addEventListener("input", e => {
           state.routeFilter = e.target.value;
           syncClearSearchBtn();
-          if (!state.routeFilter.trim() && state.mode === "route") {
-            exitRouteMode();
+          const trimmed = state.routeFilter.trim();
+          if (!trimmed) {
+            hidePlaceResults();
+            if (state.mode === "route" || state.mode === "place") {
+              exitRouteMode();
+              return;
+            }
+            if (Array.isArray(state.lastBusResults)) renderStopCards(state.lastBusResults);
             return;
           }
+          if (state.searchMode === "auto" && !looksLikeRouteQuery(trimmed)) {
+            return;
+          }
+          hidePlaceResults();
           if (state.mode === "nearby" && Array.isArray(state.lastBusResults)) {
             renderStopCards(state.lastBusResults);
           }
@@ -3208,10 +5605,25 @@
               state.lon = lon;
               state.locName = "目前位置";
               state.hasGps = true;
-              savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName });
+              const nearestStation = pickNearestHkoStation(lat, lon);
+              if (nearestStation && nearestStation !== state.station) {
+                state.station = nearestStation;
+                const sel = document.getElementById("station-select");
+                const lbl = document.getElementById("station-label");
+                if (sel) sel.value = nearestStation;
+                if (lbl) lbl.textContent = nearestStation;
+                const temps = Array.isArray(state.weatherData?.temperature?.data) ? state.weatherData.temperature.data : [];
+                const hit = temps.find(x => x.place === nearestStation);
+                if (hit) state.tempC = safeNum(hit.value, null);
+              }
+              computeStationRainfall();
+              renderWeatherMetrics();
+              savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName, station: state.station });
               fetchAqhi();
               if (state.mode === "route" && state.activeRoute) {
                 lookupDirectRoute(state.activeRoute, { silent: false });
+              } else if (state.mode === "p2p" && state.p2pFrom === "目前位置" && state.p2pTo) {
+                searchPointToPoint("目前位置", state.p2pTo);
               } else {
                 fetchNearbyBuses(false);
               }
@@ -3253,6 +5665,7 @@
         const initLbl = document.getElementById("station-label");
         if (initLbl) initLbl.textContent = state.station;
         updateBusHeaderControls();
+        updateSearchModeUI();
         renderFavoritesStrip();
         syncClearSearchBtn();
         bind();
