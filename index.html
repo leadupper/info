@@ -641,30 +641,11 @@
       font-size: 0.74rem;
       line-height: 1.48;
       color: var(--fg-2);
-      cursor: pointer;
     }
 
     .wx-forecast strong {
       color: var(--fg);
       font-weight: 700;
-    }
-
-    .wx-forecast.collapsed {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      padding: 6px 10px;
-    }
-
-    .wx-forecast-hint {
-      color: var(--accent-fg);
-      font-size: 0.68rem;
-      font-weight: 600;
-      margin-left: 6px;
     }
 
     .p2p-maps-link {
@@ -2478,7 +2459,7 @@
         expandedNearbyStops: new Set(),
         kmbRouteStopIndex: null,
         kmbRouteStopsMap: null,
-        forecastExpanded: window.innerWidth >= 860,
+        forecastExpanded: true,
         tempC: null,
         rh: null,
         humPlace: "",
@@ -2809,15 +2790,10 @@
         if (flwEl) {
           if (state.flwSummary) {
             clearEl(flwEl);
-            flwEl.className = "wx-forecast" + (state.forecastExpanded ? "" : " collapsed");
+            flwEl.className = "wx-forecast";
             flwEl.appendChild(makeEl("strong", "", "本港預報："));
             flwEl.appendChild(document.createTextNode(state.flwSummary));
-            if (!state.forecastExpanded) {
-              flwEl.title = "點按展開完整預報";
-            } else {
-              flwEl.appendChild(makeEl("span", "wx-forecast-hint", "收合"));
-              flwEl.title = "點按收合預報";
-            }
+            flwEl.removeAttribute("title");
             flwEl.hidden = false;
           } else {
             flwEl.hidden = true;
@@ -5351,19 +5327,25 @@
           const stops = await ensureKmbStops(signal);
           if (signal.aborted) return;
 
-          const near = [];
-          for (const stop of stops) {
-            const d = mathEngine.haversine(state.lat, state.lon, stop.lat, stop.lon);
-            if (d <= state.radius) near.push({ stop, dist: d });
+          const allWithDist = stops
+            .map(stop => ({ stop, dist: mathEngine.haversine(state.lat, state.lon, stop.lat, stop.lon) }))
+            .sort((a, b) => a.dist - b.dist);
+          let near = allWithDist.filter(x => x.dist <= state.radius);
+          let expandedRadiusNote = "";
+          if (near.length === 0) {
+            const fallbackNear = allWithDist.filter(x => x.dist <= 1500);
+            if (fallbackNear.length > 0) {
+              near = fallbackNear;
+              expandedRadiusNote = `已自動放寬至最近車站（${formatDist(fallbackNear[0].dist)}）`;
+            }
           }
-          near.sort((a, b) => a.dist - b.dist);
           const picked = near.slice(0, NEARBY_STOP_CAP);
 
           if (picked.length === 0) {
             meta.textContent = `${state.locName} · 0站`;
             box.setAttribute("aria-busy", "false");
             clearEl(box);
-            box.appendChild(makeEl("div", "empty", `${state.radius}m 內無九巴站，可放大範圍或直接搜尋九巴 / 城巴 / 嶼巴路線`));
+            box.appendChild(makeEl("div", "empty", `1.5km 內暫無九巴站（港島／離島請直接搜尋城巴或嶼巴路線）`));
             return;
           }
 
@@ -5380,7 +5362,8 @@
           if (signal.aborted) return;
           state.lastBusResults = results;
           renderStopCards(results);
-          meta.textContent = state.locName;
+          meta.textContent = expandedRadiusNote ? `${state.locName} · 最近站` : state.locName;
+          if (expandedRadiusNote) showToast(expandedRadiusNote);
         } catch (err) {
           if (err && err.name === "AbortError") return;
           const reason = err && err.message ? err.message : "網絡錯誤";
@@ -5428,10 +5411,6 @@
 
       function bind() {
         document.getElementById("btn-refresh").addEventListener("click", () => refreshAll(true));
-        document.getElementById("wx-forecast").addEventListener("click", () => {
-          state.forecastExpanded = !state.forecastExpanded;
-          renderWeatherMetrics();
-        });
         document.getElementById("btn-back").addEventListener("click", exitRouteMode);
 
         document.getElementById("btn-theme").addEventListener("click", () => {
@@ -5620,11 +5599,18 @@
               renderWeatherMetrics();
               savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName, station: state.station });
               fetchAqhi();
-              if (state.mode === "route" && state.activeRoute) {
-                lookupDirectRoute(state.activeRoute, { silent: false });
-              } else if (state.mode === "p2p" && state.p2pFrom === "目前位置" && state.p2pTo) {
+              if (state.mode === "p2p" && state.p2pFrom === "目前位置" && state.p2pTo) {
                 searchPointToPoint("目前位置", state.p2pTo);
               } else {
+                hidePlaceResults();
+                state.mode = "nearby";
+                state.activeRoute = "";
+                state.routeFilter = "";
+                const filterInput = document.getElementById("route-filter");
+                if (filterInput) filterInput.value = "";
+                syncClearSearchBtn();
+                updateBusHeaderControls();
+                renderFavoritesStrip();
                 fetchNearbyBuses(false);
               }
             },
