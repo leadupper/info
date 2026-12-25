@@ -6,7 +6,6 @@
   <meta name="referrer" content="no-referrer">
   <title>香港即時資訊</title>
   <meta name="theme-color" content="#f4f6fa" id="meta-theme-color">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="香港即時資訊">
@@ -286,109 +285,6 @@
       border-top: 1px solid var(--line);
     }
 
-    .fare-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 8px 16px;
-      background: var(--surface-subtle);
-      border-top: 1px solid var(--line);
-      font-size: 0.73rem;
-    }
-
-    .fare-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .fare-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--ok-soft);
-      color: var(--ok);
-      font-size: 0.72rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .fare-pill.sec {
-      background: var(--accent-soft);
-      color: var(--accent-fg);
-      font-weight: 600;
-    }
-
-    .fare-pill.mini {
-      padding: 1px 6px;
-      font-size: 0.66rem;
-      border-radius: 5px;
-    }
-
-    .fare-btn {
-      appearance: none;
-      border: 1px solid var(--line-strong);
-      background: var(--surface-solid);
-      color: var(--accent-fg);
-      font-family: inherit;
-      font-size: 0.71rem;
-      font-weight: 650;
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .fare-btn:hover:not(:disabled) {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
-    .fare-btn:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    .section-fare-panel {
-      padding: 8px 16px 10px;
-      background: var(--surface-subtle);
-      border-top: 1px dashed var(--line-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.72rem;
-    }
-
-    .section-fare-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      color: var(--fg-2);
-    }
-
-    .section-fare-price {
-      font-weight: 700;
-      color: var(--fg);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .section-fare-note {
-      font-size: 0.67rem;
-      color: var(--fg-3);
-      line-height: 1.4;
-      margin-top: 2px;
-    }
-
     .dir-tabs {
       grid-column: 1 / -1;
       display: flex;
@@ -496,66 +392,7 @@
     }
 
     .circle-btn:active { transform: scale(0.94); }
-    .circle-btn:disabled { opacity: 0.6; cursor: wait; }
     .circle-btn svg { width: 15px; height: 15px; }
-    .circle-btn.spinning svg { animation: spin360 0.85s linear infinite; }
-
-    @keyframes spin360 {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .offline-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 24px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(217, 119, 6, 0.35);
-      background: var(--warn-soft);
-      color: var(--warn);
-      font-size: 0.69rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .live-dot.offline { background: var(--danger); }
-
-    .stop-bar-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .stop-map-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: var(--accent-fg);
-      text-decoration: none;
-      padding: 2px 6px;
-      border-radius: 6px;
-      border: 1px solid var(--line);
-      background: var(--surface-solid);
-      white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .stop-map-link:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .circle-btn.spinning svg,
-      .live-dot.pulse,
-      .skel { animation: none !important; }
-    }
 
     .circle-btn.sm {
       width: 30px;
@@ -804,11 +641,30 @@
       font-size: 0.74rem;
       line-height: 1.48;
       color: var(--fg-2);
+      cursor: pointer;
     }
 
     .wx-forecast strong {
       color: var(--fg);
       font-weight: 700;
+    }
+
+    .wx-forecast.collapsed {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 6px 10px;
+    }
+
+    .wx-forecast-hint {
+      color: var(--accent-fg);
+      font-size: 0.68rem;
+      font-weight: 600;
+      margin-left: 6px;
     }
 
     .p2p-maps-link {
@@ -2055,7 +1911,6 @@
       </div>
 
       <div class="top-actions">
-        <span id="offline-pill" class="offline-pill" hidden role="status" aria-live="polite">離線模式</span>
         <button id="btn-theme" class="circle-btn" type="button" aria-label="切換外觀主題" title="外觀：跟隨系統">
           <svg id="theme-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
@@ -2174,7 +2029,7 @@
                 <circle cx="11" cy="11" r="7"/>
                 <path d="m20 20-3.5-3.5"/>
               </svg>
-              <input id="route-filter" class="search-input" type="search" placeholder="搜尋路線、目的地或地點（如 170、銅鑼灣）" aria-label="搜尋巴士路線或地點" maxlength="40" enterkeyhint="search">
+              <input id="route-filter" class="search-input" type="search" placeholder="搜尋路線或地點，如 170、銅鑼灣、機場" aria-label="搜尋巴士路線或地點" maxlength="40" enterkeyhint="search">
               <button id="btn-clear-search" class="search-clear" type="button" hidden aria-label="清除搜尋">×</button>
             </div>
             <button id="btn-gps" class="gps-btn" type="button" aria-label="定位附近巴士" title="定位附近巴士">
@@ -2224,7 +2079,7 @@
     </main>
 
     <footer class="footer">
-      只使用官方開放數據：香港天文台 · 環保署 · 運輸署（車費） · data.gov.hk（九巴 / 龍運 · 城巴 · 嶼巴）<br>
+      只使用官方開放數據：香港天文台 · 環保署 · data.gov.hk（九巴 / 龍運 · 城巴 · 嶼巴）<br>
       「點對點」支援九巴／龍運直達及同站 1 次轉車配對，並列出城巴及嶼巴總站往來路線。
     </footer>
   </div>
@@ -2249,12 +2104,11 @@
       ]);
       const HK_BOUNDS = { minLat: 22.1, maxLat: 22.6, minLon: 113.8, maxLon: 114.5 };
       const STOP_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-      const FARE_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
       const HKO_TTL_MS = 5 * 60 * 1000;
       const AQHI_TTL_MS = 30 * 60 * 1000;
       const AQHI_RSS_BLOCK_MS = 6 * 60 * 60 * 1000;
       const FLW_TTL_MS = 60 * 60 * 1000;
-      const REFRESH_INTERVAL_SEC = 180;
+      const REFRESH_INTERVAL_SEC = 90;
       const NEARBY_STOP_CAP = 4;
       const P2P_AUTO_ETA_STOP_CAP = 6;
       const ETA_CONCURRENCY = 6;
@@ -2624,9 +2478,7 @@
         expandedNearbyStops: new Set(),
         kmbRouteStopIndex: null,
         kmbRouteStopsMap: null,
-        tdRouteFares: null,
-        tdSectionFares: null,
-        expandedSectionFareKeys: new Set(),
+        forecastExpanded: window.innerWidth >= 860,
         tempC: null,
         rh: null,
         humPlace: "",
@@ -2641,9 +2493,7 @@
         lastHkoFetchMs: 0,
         lastAqhiFetchMs: 0,
         lastAqhiKey: "",
-        aqhiRssBlockedUntil: Number(prefs.aqhiRssBlockedUntil) > Date.now() ? Number(prefs.aqhiRssBlockedUntil) : 0,
-        isOnline: typeof navigator === "undefined" ? true : navigator.onLine !== false,
-        isRefreshing: false,
+        aqhiRssBlockedUntil: 0,
         routeCache: null,
         hourFloat: null,
         weatherData: null,
@@ -2662,7 +2512,6 @@
       let routeAbortCtrl = null;
       let nearbyAbortCtrl = null;
       let placeAbortCtrl = null;
-      let aqhiAbortCtrl = null;
 
       /* =====================================================================
        * 6. CLOCK
@@ -2694,11 +2543,12 @@
           h >= 8 && h < 17 ? "日間 · HKT" :
           h >= 17 && h < 19 ? "黃昏 · HKT" : "夜間 · HKT";
 
-        if (!state.isOnline || document.hidden || state.isRefreshing) return;
-        state.countdown -= 1;
-        if (state.countdown <= 0) {
-          state.countdown = REFRESH_INTERVAL_SEC;
-          refreshAll(false);
+        if (!document.hidden) {
+          state.countdown -= 1;
+          if (state.countdown <= 0) {
+            state.countdown = REFRESH_INTERVAL_SEC;
+            refreshAll(false);
+          }
         }
       }
 
@@ -2959,10 +2809,15 @@
         if (flwEl) {
           if (state.flwSummary) {
             clearEl(flwEl);
-            flwEl.className = "wx-forecast";
+            flwEl.className = "wx-forecast" + (state.forecastExpanded ? "" : " collapsed");
             flwEl.appendChild(makeEl("strong", "", "本港預報："));
             flwEl.appendChild(document.createTextNode(state.flwSummary));
-            flwEl.removeAttribute("title");
+            if (!state.forecastExpanded) {
+              flwEl.title = "點按展開完整預報";
+            } else {
+              flwEl.appendChild(makeEl("span", "wx-forecast-hint", "收合"));
+              flwEl.title = "點按收合預報";
+            }
             flwEl.hidden = false;
           } else {
             flwEl.hidden = true;
@@ -3099,37 +2954,29 @@
           }
         }
 
-        if (aqhiAbortCtrl) aqhiAbortCtrl.abort();
-        aqhiAbortCtrl = new AbortController();
-        const signal = aqhiAbortCtrl.signal;
-
         const rssBlocked = !force && Date.now() < state.aqhiRssBlockedUntil;
         if (!rssBlocked) {
           try {
-            const res = await fetchWithPolicy("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml", 6000, signal);
-            if (signal.aborted) return;
+            const res = await fetchWithPolicy("https://www.aqhi.gov.hk/epd/ddata/html/out/aqhi_ind_rss_ChT.xml", 6000);
             const xmlText = await res.text();
             const doc = new DOMParser().parseFromString(xmlText, "application/xml");
             if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
             const match = pickMatchingAqhiItem(Array.from(doc.querySelectorAll("item")));
-            if (match && !signal.aborted) {
+            if (match) {
               state.lastAqhiKey = aqhiKey;
               state.lastAqhiFetchMs = Date.now();
               idbCache.set(`aqhi:${aqhiKey}`, match);
               applyAqhiDisplay(el, match);
               return;
             }
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-            // Persistent circuit breaker: skip failing RSS XML for 6h across reloads
+          } catch {
+            // Circuit breaker: skip failing RSS XML for 6h to save requests & latency
             state.aqhiRssBlockedUntil = Date.now() + AQHI_RSS_BLOCK_MS;
-            savePrefs({ aqhiRssBlockedUntil: state.aqhiRssBlockedUntil });
           }
         }
 
         try {
-          const data = await fetchJsonSafe("https://static.data.gov.hk/opendata/dataset/aqhi/aqhi.json", 7000, signal);
-          if (signal.aborted) return;
+          const data = await fetchJsonSafe("https://static.data.gov.hk/opendata/dataset/aqhi/aqhi.json", 7000);
           let displayVal = null;
           let maxNum = null;
           const gen = Array.isArray(data)
@@ -3161,8 +3008,7 @@
             applyAqhiDisplay(el, result);
             return;
           }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
+        } catch {
           // Keep existing display if available
         }
         if (!state.lastAqhiFetchMs) {
@@ -3503,271 +3349,6 @@
         return /原定/.test(String(rmk || ""));
       }
 
-
-      /* =====================================================================
-       * 9B. OFFICIAL TRANSPORT DEPT. BUS FARES (ON-DEMAND, COMPACT IDB CACHE)
-       * ===================================================================== */
-      let tdRouteFaresPromise = null;
-      let tdSectionFaresPromise = null;
-
-      function extractXmlTag(block, tag) {
-        const re = new RegExp(`<${tag}>([^<]*)</${tag}>`);
-        const m = block.match(re);
-        return m ? m[1].trim() : "";
-      }
-
-      async function loadTdRouteFaresFromCache() {
-        if (state.tdRouteFares) return state.tdRouteFares;
-        const cached = await idbCache.get("td_route_fares_v1", FARE_CACHE_TTL_MS);
-        if (cached && typeof cached === "object" && Object.keys(cached).length > 200) {
-          state.tdRouteFares = cached;
-          return cached;
-        }
-        return null;
-      }
-
-      async function loadTdSectionFaresFromCache() {
-        if (state.tdSectionFares) return state.tdSectionFares;
-        const cached = await idbCache.get("td_section_fares_v1", FARE_CACHE_TTL_MS);
-        if (cached && typeof cached === "object" && Object.keys(cached).length > 100) {
-          state.tdSectionFares = cached;
-          return cached;
-        }
-        return null;
-      }
-
-      async function ensureTdRouteFares() {
-        const cached = await loadTdRouteFaresFromCache();
-        if (cached) return cached;
-        if (tdRouteFaresPromise) return tdRouteFaresPromise;
-        tdRouteFaresPromise = (async () => {
-          try {
-            const res = await fetchWithPolicy("https://static.data.gov.hk/td/routes-fares-xml/ROUTE_BUS.xml", 20000);
-            const xml = await res.text();
-            const map = {};
-            const re = /<ROUTE>([\s\S]*?)<\/ROUTE>/g;
-            let m;
-            while ((m = re.exec(xml)) !== null) {
-              const blk = m[1];
-              const routeId = extractXmlTag(blk, "ROUTE_ID");
-              const co = extractXmlTag(blk, "COMPANY_CODE").toUpperCase();
-              const routeNo = (extractXmlTag(blk, "ROUTE_NAMEE") || extractXmlTag(blk, "ROUTE_NAMEC")).toUpperCase();
-              const fareStr = extractXmlTag(blk, "FULL_FARE");
-              const fare = Number(fareStr);
-              const mode = extractXmlTag(blk, "SERVICE_MODE").toUpperCase();
-              if (!routeId || !routeNo || !Number.isFinite(fare) || fare <= 0) continue;
-              if (!map[routeNo]) map[routeNo] = [];
-              // Compact tuple: [routeId, companyCode, fullFare, serviceMode]
-              map[routeNo].push([routeId, co, fare, mode]);
-            }
-            if (Object.keys(map).length > 200) {
-              state.tdRouteFares = map;
-              idbCache.set("td_route_fares_v1", map);
-            }
-            return state.tdRouteFares;
-          } finally {
-            tdRouteFaresPromise = null;
-          }
-        })();
-        return tdRouteFaresPromise;
-      }
-
-      async function ensureTdSectionFares() {
-        const cached = await loadTdSectionFaresFromCache();
-        if (cached) return cached;
-        if (tdSectionFaresPromise) return tdSectionFaresPromise;
-        tdSectionFaresPromise = (async () => {
-          try {
-            const res = await fetchWithPolicy("https://static.data.gov.hk/td/routes-fares-xml/FARE_BUS.xml", 30000);
-            const xml = await res.text();
-            // Store compact unique section tiers per routeId: { routeId: [[routeSeq, price, minOnSeq, maxOffSeq], ...] }
-            const rawMap = new Map();
-            const re = /<FARE>([\s\S]*?)<\/FARE>/g;
-            let m;
-            while ((m = re.exec(xml)) !== null) {
-              const blk = m[1];
-              const routeId = extractXmlTag(blk, "ROUTE_ID");
-              const seq = extractXmlTag(blk, "ROUTE_SEQ") || "1";
-              const onSeq = Number(extractXmlTag(blk, "ON_SEQ"));
-              const offSeq = Number(extractXmlTag(blk, "OFF_SEQ"));
-              const price = Number(extractXmlTag(blk, "PRICE"));
-              if (!routeId || !Number.isFinite(price) || price <= 0) continue;
-              const k = `${routeId}|${seq}|${price.toFixed(1)}`;
-              const prev = rawMap.get(k);
-              if (!prev) {
-                rawMap.set(k, { routeId, seq, price, minOn: Number.isFinite(onSeq) ? onSeq : 1, maxOff: Number.isFinite(offSeq) ? offSeq : 0 });
-              } else {
-                if (Number.isFinite(onSeq) && onSeq < prev.minOn) prev.minOn = onSeq;
-                if (Number.isFinite(offSeq) && offSeq > prev.maxOff) prev.maxOff = offSeq;
-              }
-            }
-            const out = {};
-            for (const item of rawMap.values()) {
-              if (!out[item.routeId]) out[item.routeId] = [];
-              out[item.routeId].push([item.seq, item.price, item.minOn, item.maxOff]);
-            }
-            for (const rid of Object.keys(out)) {
-              out[rid].sort((a, b) => (a[0].localeCompare(b[0]) || (a[2] - b[2]) || (b[1] - a[1])));
-            }
-            if (Object.keys(out).length > 100) {
-              state.tdSectionFares = out;
-              idbCache.set("td_section_fares_v1", out);
-            }
-            return state.tdSectionFares;
-          } finally {
-            tdSectionFaresPromise = null;
-          }
-        })();
-        return tdSectionFaresPromise;
-      }
-
-      function formatHkd(num) {
-        if (!Number.isFinite(num) || num <= 0) return "";
-        return "$" + num.toFixed(1).replace(/\.0$/, ".0");
-      }
-
-      function matchRouteFareInfo(routeNo, opCode) {
-        if (!state.tdRouteFares) return null;
-        const rows = state.tdRouteFares[String(routeNo || "").trim().toUpperCase()];
-        if (!Array.isArray(rows) || rows.length === 0) return null;
-        const opUpper = String(opCode || "").toUpperCase();
-        const opMatched = rows.filter(r => !opUpper || r[1].includes(opUpper) || (opUpper === "KMB" && r[1].includes("LWB")));
-        const pool = opMatched.length > 0 ? opMatched : rows;
-        const regular = pool.filter(r => r[3] === "R");
-        const bestPool = regular.length > 0 ? regular : pool;
-        const fares = bestPool.map(r => r[2]).filter(f => Number.isFinite(f) && f > 0);
-        const fullFare = fares.length > 0 ? Math.max(...fares) : null;
-        const minFull = fares.length > 0 ? Math.min(...fares) : null;
-        const routeIds = Array.from(new Set(pool.map(r => r[0])));
-        return {
-          fullFare,
-          fareLabel: fullFare !== null ? (minFull !== null && minFull !== fullFare ? `${formatHkd(minFull)}–${formatHkd(fullFare)}` : formatHkd(fullFare)) : "",
-          routeIds
-        };
-      }
-
-      function buildFareBar(routeNo, opCode, secKey, dirCode, stopNamesBySeq) {
-        const wrap = makeEl("div", "fare-bar-wrap");
-        const bar = makeEl("div", "fare-bar");
-        const left = makeEl("div", "fare-bar-left");
-        const fareInfo = matchRouteFareInfo(routeNo, opCode);
-
-        if (!state.tdRouteFares) {
-          left.appendChild(makeEl("span", "eta-note", "車費未載入（按需下載，14 天快取）"));
-          const loadBtn = makeEl("button", "fare-btn", "顯示全程／分段車費");
-          loadBtn.type = "button";
-          loadBtn.addEventListener("click", async () => {
-            loadBtn.disabled = true;
-            loadBtn.textContent = "載入車費中…";
-            try {
-              await ensureTdRouteFares();
-              lookupDirectRoute(routeNo, { silent: true, onlySectionKey: secKey });
-            } catch {
-              loadBtn.disabled = false;
-              loadBtn.textContent = "重試載入車費";
-              showToast("暫未能載入運輸署車費資料");
-            }
-          });
-          bar.appendChild(left);
-          bar.appendChild(loadBtn);
-          wrap.appendChild(bar);
-          return wrap;
-        }
-
-        if (!fareInfo || !fareInfo.fareLabel) {
-          left.appendChild(makeEl("span", "eta-note", "暫無此路線官方車費紀錄"));
-          bar.appendChild(left);
-          wrap.appendChild(bar);
-          return wrap;
-        }
-
-        left.appendChild(makeEl("span", "fare-pill", `全程 ${fareInfo.fareLabel}`));
-
-        const isPanelOpen = state.expandedSectionFareKeys.has(secKey);
-        const dirSeq = dirCode === "I" ? "2" : "1";
-        let sectionRows = [];
-        if (state.tdSectionFares && fareInfo.routeIds.length > 0) {
-          const seenPrice = new Set();
-          for (const rid of fareInfo.routeIds) {
-            const arr = state.tdSectionFares[rid];
-            if (!Array.isArray(arr)) continue;
-            // Prefer matching direction seq, fall back to all if single-seq circular
-            const seqMatches = arr.filter(x => x[0] === dirSeq);
-            const useArr = seqMatches.length > 0 ? seqMatches : arr;
-            for (const row of useArr) {
-              const pk = `${row[1].toFixed(1)}|${row[2]}`;
-              if (seenPrice.has(pk)) continue;
-              seenPrice.add(pk);
-              sectionRows.push(row);
-            }
-          }
-          sectionRows.sort((a, b) => (a[2] - b[2]) || (b[1] - a[1]));
-          // Exclude full fare duplicates when listing lower section tiers
-          if (fareInfo.fullFare !== null && sectionRows.some(r => r[1] < fareInfo.fullFare - 0.05)) {
-            const lower = sectionRows.filter(r => r[1] < fareInfo.fullFare - 0.05);
-            const minSec = Math.min(...lower.map(r => r[1]));
-            left.appendChild(makeEl("span", "fare-pill sec", `分段最低 ${formatHkd(minSec)}`));
-          } else if (sectionRows.length > 0) {
-            left.appendChild(makeEl("span", "eta-note", "無較低分段收費"));
-          }
-        }
-
-        const secBtn = makeEl(
-          "button",
-          "fare-btn",
-          !state.tdSectionFares ? "查詢分段車費" : (isPanelOpen ? "收合分段" : "分段詳情")
-        );
-        secBtn.type = "button";
-        secBtn.addEventListener("click", async () => {
-          if (!state.tdSectionFares) {
-            secBtn.disabled = true;
-            secBtn.textContent = "載入分段中…";
-            try {
-              await ensureTdSectionFares();
-              state.expandedSectionFareKeys.add(secKey);
-              lookupDirectRoute(routeNo, { silent: true, onlySectionKey: secKey });
-            } catch {
-              secBtn.disabled = false;
-              secBtn.textContent = "重試分段";
-              showToast("暫未能載入運輸署分段車費資料");
-            }
-            return;
-          }
-          if (state.expandedSectionFareKeys.has(secKey)) {
-            state.expandedSectionFareKeys.delete(secKey);
-          } else {
-            state.expandedSectionFareKeys.add(secKey);
-          }
-          lookupDirectRoute(routeNo, { silent: true, onlySectionKey: secKey });
-        });
-
-        bar.appendChild(left);
-        bar.appendChild(secBtn);
-        wrap.appendChild(bar);
-
-        if (state.tdSectionFares && isPanelOpen) {
-          const panel = makeEl("div", "section-fare-panel");
-          const lowerTiers = sectionRows.filter(r => fareInfo.fullFare === null || r[1] < fareInfo.fullFare - 0.05);
-          if (lowerTiers.length === 0) {
-            panel.appendChild(makeEl("div", "section-fare-note", "官方分段資料未列出低於全程的單向分段收費。"));
-          } else {
-            lowerTiers.slice(0, 8).forEach(r => {
-              const rowEl = makeEl("div", "section-fare-row");
-              const startStop = stopNamesBySeq && stopNamesBySeq.get(r[2]);
-              const labelTxt = startStop
-                ? `第 ${r[2]} 站「${startStop}」起`
-                : `第 ${r[2]} 站起（至終點或第 ${r[3] || "尾"} 站）`;
-              rowEl.appendChild(makeEl("span", "", labelTxt));
-              rowEl.appendChild(makeEl("span", "section-fare-price", formatHkd(r[1])));
-              panel.appendChild(rowEl);
-            });
-            panel.appendChild(makeEl("div", "section-fare-note", "來源：運輸署開放數據（成人單程車費，雙向分段及轉乘優惠請以營辦商公布為準）。"));
-          }
-          wrap.appendChild(panel);
-        }
-        return wrap;
-      }
-
       function formatDist(m) {
         if (!Number.isFinite(m) || m < 0) return "";
         return m < 1000 ? `${Math.round(m)}m` : `${(m / 1000).toFixed(1)}km`;
@@ -4104,14 +3685,11 @@
         const liveCount = sortedKmb.filter(m => m.nextMin !== null).length;
         const unfetchedCount = sortedKmb.filter(m => !m.etaLoaded).length;
 
-        const currentTripKey = `${fromLabel}|${toLabel}`;
         meta.textContent = state.p2pOnlyLive
           ? `${visibleKmb.length} 條有即時班次`
           : (totalAll === 0 && transferMatches.length > 0
             ? `${transferMatches.length} 個轉車方案`
-            : (unfetchedCount > 0
-              ? `共 ${totalAll} 條直達（${unfetchedCount} 條未載入）`
-              : `共 ${totalAll} 條直達（${liveCount} 條有班次）`));
+            : (unfetchedCount > 0 ? `共 ${totalAll} 條直達` : `共 ${totalAll} 條直達`));
 
         const rerender = () => {
           if (state.p2pLastData) {
@@ -4134,7 +3712,7 @@
           liveBtn.type = "button";
           liveBtn.setAttribute("aria-pressed", String(state.p2pOnlyLive));
           liveBtn.appendChild(makeEl("span", "p2p-live-dot"));
-          liveBtn.appendChild(makeEl("span", "", `僅顯示有班次 (${liveCount})`));
+          liveBtn.appendChild(makeEl("span", "", `只顯示有班次 (${liveCount})`));
           liveBtn.addEventListener("click", () => {
             state.p2pOnlyLive = !state.p2pOnlyLive;
             rerender();
@@ -4214,12 +3792,6 @@
               const distLbl = (fromLabel === "目前位置" || fromLabel === state.locName) ? "距上車站" : "距首站";
               badges.appendChild(makeEl("span", "p2p-dist-pill", `${distLbl} ${formatDist(item.boardDist)}`));
             }
-            if (state.tdRouteFares) {
-              const fi = matchRouteFareInfo(item.route, item.op);
-              if (fi && fi.fareLabel) {
-                badges.appendChild(makeEl("span", "fare-pill mini", `全程 ${fi.fareLabel}`));
-              }
-            }
             info.appendChild(badges);
           }
           card.appendChild(info);
@@ -4236,7 +3808,7 @@
                 ev.stopPropagation();
                 loadBtn.disabled = true;
                 loadBtn.textContent = "載入中…";
-                await loadSingleP2pStopEta(item.fromStopId, currentTripKey);
+                await loadSingleP2pStopEta(item.fromStopId);
               });
               right.appendChild(loadBtn);
             } else {
@@ -4341,18 +3913,18 @@
             const right = makeEl("div", "p2p-eta-wrap");
             if (Number.isFinite(tr.leg1.nextMin)) {
               const cls = tr.leg1.nextMin <= 1 ? "eta-main soon" : "eta-main";
-              right.appendChild(makeEl("span", cls, tr.leg1.nextMin <= 0 ? "首程即將" : `首程 ${tr.leg1.nextMin} 分`));
+              right.appendChild(makeEl("span", cls, tr.leg1.nextMin <= 0 ? "頭程即將" : `頭程 ${tr.leg1.nextMin}分`));
             } else if (!tr.leg1.etaLoaded) {
-              const btn1 = makeEl("button", "transfer-eta-btn", "查詢首程");
+              const btn1 = makeEl("button", "transfer-eta-btn", "查頭程");
               btn1.type = "button";
               btn1.addEventListener("click", async () => {
                 btn1.disabled = true;
                 btn1.textContent = "載入中…";
-                await loadSingleP2pStopEta(tr.leg1.fromStopId, currentTripKey);
+                await loadSingleP2pStopEta(tr.leg1.fromStopId);
               });
               right.appendChild(btn1);
             } else {
-              right.appendChild(makeEl("span", "eta-next", "首程暫無班次"));
+              right.appendChild(makeEl("span", "eta-next", "頭程暫無"));
             }
             top.appendChild(right);
             card.appendChild(top);
@@ -4362,11 +3934,11 @@
             metaRow.appendChild(makeEl("span", "", `${hubTxt}共 ${tr.totalStops} 站（${tr.leg1.stops}+${tr.leg2.stops}）· ${tr.leg1.fromName} 上車`));
 
             if (Number.isFinite(tr.leg2.nextMin)) {
-              metaRow.appendChild(makeEl("span", "transfer-leg2-eta", `轉乘 ${tr.leg2.route}：${tr.leg2.nextMin <= 0 ? "即將到達" : tr.leg2.nextMin + " 分鐘"}`));
+              metaRow.appendChild(makeEl("span", "transfer-leg2-eta", `轉乘 ${tr.leg2.route}: ${tr.leg2.nextMin <= 0 ? "即將" : tr.leg2.nextMin + "分"}`));
             } else if (tr.leg2.etaLoaded) {
-              metaRow.appendChild(makeEl("span", "eta-next", `轉乘 ${tr.leg2.route}：暫無班次`));
+              metaRow.appendChild(makeEl("span", "eta-next", `轉乘 ${tr.leg2.route}: 暫無`));
             } else {
-              const btn2 = makeEl("button", "transfer-eta-btn", `查詢轉乘 ${tr.leg2.route}`);
+              const btn2 = makeEl("button", "transfer-eta-btn", `查轉乘 ${tr.leg2.route}`);
               btn2.type = "button";
               btn2.addEventListener("click", async () => {
                 btn2.disabled = true;
@@ -4374,7 +3946,6 @@
                 try {
                   const url = `https://data.etabus.gov.hk/v1/transport/kmb/eta/${encodeURIComponent(tr.midStopId)}/${encodeURIComponent(tr.leg2.route)}/${encodeURIComponent(tr.leg2.svc)}`;
                   const r = await fetchJsonSafe(url, 7000);
-                  if (state.mode !== "p2p" || !state.p2pLastData || `${state.p2pLastData.fromLabel}|${state.p2pLastData.toLabel}` !== currentTripKey) return;
                   const arr = Array.isArray(r?.data) ? r.data : [];
                   const hits = arr.filter(e => !e.dir || String(e.dir).toUpperCase() === tr.leg2.bound);
                   const valid = sortValidEtas(hits);
@@ -4382,11 +3953,9 @@
                   tr.leg2.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
                   rerender();
                 } catch {
-                  if (state.mode === "p2p") {
-                    btn2.disabled = false;
-                    btn2.textContent = "重新查詢";
-                    showToast("暫未能查詢轉乘班次");
-                  }
+                  btn2.disabled = false;
+                  btn2.textContent = "重試";
+                  showToast("暫未能查詢轉乘班次");
                 }
               });
               metaRow.appendChild(btn2);
@@ -4398,12 +3967,10 @@
         }
       }
 
-      async function loadSingleP2pStopEta(stopId, expectedTripKey = null) {
+      async function loadSingleP2pStopEta(stopId) {
         if (!stopId || !state.p2pLastData) return;
-        const tripKey = expectedTripKey || `${state.p2pLastData.fromLabel}|${state.p2pLastData.toLabel}`;
         try {
           const r = await fetchJsonSafe(`https://data.etabus.gov.hk/v1/transport/kmb/stop-eta/${encodeURIComponent(stopId)}`, 7000);
-          if (state.mode !== "p2p" || !state.p2pLastData || `${state.p2pLastData.fromLabel}|${state.p2pLastData.toLabel}` !== tripKey) return;
           const arr = Array.isArray(r?.data) ? r.data : [];
           state.p2pEtaLoadedStopIds.add(stopId);
           for (const m of state.p2pLastData.liveMatches) {
@@ -4434,17 +4001,15 @@
             const valid = sortValidEtas(hits);
             tr.leg1.nextMin = valid.length > 0 ? Math.max(0, valid[0].mins) : null;
           }
-          if (state.mode === "p2p" && state.p2pLastData) {
-            renderP2pResults(
-              state.p2pLastData.liveMatches,
-              state.p2pLastData.terminusMatches,
-              state.p2pLastData.fromLabel,
-              state.p2pLastData.toLabel,
-              state.p2pLastData.transferMatches || []
-            );
-          }
+          renderP2pResults(
+            state.p2pLastData.liveMatches,
+            state.p2pLastData.terminusMatches,
+            state.p2pLastData.fromLabel,
+            state.p2pLastData.toLabel,
+            state.p2pLastData.transferMatches || []
+          );
         } catch {
-          if (state.mode === "p2p") showToast("暫未能載入此站班次");
+          showToast("暫未能載入此站班次");
         }
       }
 
@@ -5166,20 +4731,14 @@
         const box = document.getElementById("bus-stops-container");
         clearEl(box);
         box.setAttribute("aria-busy", "false");
-        const qRaw = state.mode === "nearby" ? state.routeFilter.trim() : "";
-        const q = qRaw.toUpperCase();
-        const ql = qRaw.toLowerCase();
+        const q = state.mode === "nearby" ? state.routeFilter.trim().toUpperCase() : "";
         const blocks = [];
 
         for (const { stop, dist, etas } of list) {
           const map = new Map();
           for (const e of etas) {
             if (!e || typeof e.route !== "string") continue;
-            if (q) {
-              const hitRoute = e.route.toUpperCase().includes(q);
-              const hitDest = String(e.dest_tc || "").includes(qRaw) || String(e.dest_en || "").toLowerCase().includes(ql);
-              if (!hitRoute && !hitDest) continue;
-            }
+            if (q && !e.route.toUpperCase().includes(q)) continue;
             const k = `${e.route}|${e.dir || ""}|${e.dest_tc || ""}`;
             if (!map.has(k)) {
               map.set(k, { route: e.route, dest: e.dest_tc || e.dest_en || "—", etas: [] });
@@ -5191,19 +4750,7 @@
           const blk = makeEl("article", "stop-block");
           const bar = makeEl("div", "stop-bar");
           bar.appendChild(makeEl("div", "stop-name", stop.name_tc || stop.name_en || stop.stop));
-          const barRight = makeEl("div", "stop-bar-right");
-          if (Number.isFinite(stop.lat) && Number.isFinite(stop.lon)) {
-            const mapLink = document.createElement("a");
-            mapLink.className = "stop-map-link";
-            mapLink.href = `https://www.google.com/maps/search/?api=1&query=${stop.lat.toFixed(6)},${stop.lon.toFixed(6)}`;
-            mapLink.target = "_blank";
-            mapLink.rel = "noopener noreferrer";
-            mapLink.textContent = "地圖 ↗";
-            mapLink.title = `在 Google Maps 開啟「${stop.name_tc || stop.stop}」`;
-            barRight.appendChild(mapLink);
-          }
-          barRight.appendChild(makeEl("div", "stop-dist", `${Math.round(dist)}m`));
-          bar.appendChild(barRight);
+          bar.appendChild(makeEl("div", "stop-dist", `${Math.round(dist)}m`));
           blk.appendChild(bar);
 
           const allSorted = Array.from(map.values())
@@ -5246,7 +4793,7 @@
             blk.appendChild(row);
           }
           if (allSorted.length > 6) {
-            const moreBtn = makeEl("button", "stop-more-btn", isStopExpanded ? "收合至前 6 條路線" : `顯示全部 ${allSorted.length} 條路線`);
+            const moreBtn = makeEl("button", "stop-more-btn", isStopExpanded ? "收合至頭 6 條路線" : `顯示全部 ${allSorted.length} 條路線`);
             moreBtn.type = "button";
             moreBtn.addEventListener("click", () => {
               if (state.expandedNearbyStops.has(stop.stop)) {
@@ -5262,7 +4809,7 @@
         }
 
         if (blocks.length === 0) {
-          box.appendChild(makeEl("div", "empty", q ? `附近九巴站暫無符合「${qRaw}」的路線或目的地，按 Enter 可搜尋全港路線` : `${state.locName} ${state.radius}m 內暫無九巴站資料`));
+          box.appendChild(makeEl("div", "empty", q ? `附近九巴站暫無「${q}」，按 Enter 搜尋全港九巴 / 龍運 / 城巴 / 嶼巴路線` : `${state.locName} ${state.radius}m 內暫無九巴站資料`));
           return;
         }
 
@@ -5467,7 +5014,6 @@
           state.activeDirTab = null;
           state.shownSpecials.clear();
           state.expandedSections.clear();
-          state.expandedSectionFareKeys.clear();
           state.routeCache = null;
         }
         state.mode = "route";
@@ -5493,9 +5039,7 @@
             const [kmbSections, ctbSections, nlbSections] = await Promise.all([
               buildKmbSections(route, signal),
               buildCtbSections(route, signal),
-              buildNlbSections(route, signal),
-              loadTdRouteFaresFromCache().catch(() => null),
-              loadTdSectionFaresFromCache().catch(() => null)
+              buildNlbSections(route, signal)
             ]);
             allSections = [...kmbSections, ...ctbSections, ...nlbSections];
           }
@@ -5617,12 +5161,6 @@
                 : (isNlb ? `${normalized.length}站` : `${sec.label} · ${normalized.length}站`);
               bar.appendChild(makeEl("div", "stop-dist", metaRight));
               blk.appendChild(bar);
-
-              const stopNamesBySeq = new Map();
-              enrichedWithValid.forEach(it => {
-                if (it.seq && it.info && it.info.name_tc) stopNamesBySeq.set(it.seq, it.info.name_tc);
-              });
-              blk.appendChild(buildFareBar(route, sec.operator, sec.key, sec.dirCode, stopNamesBySeq));
 
               if (!hasAnyEta) {
                 blk.appendChild(makeEl("div", "no-eta-banner", "暫無即時班次 · 可能已過尾班或非服務時間"));
@@ -5813,25 +5351,19 @@
           const stops = await ensureKmbStops(signal);
           if (signal.aborted) return;
 
-          const allWithDist = stops
-            .map(stop => ({ stop, dist: mathEngine.haversine(state.lat, state.lon, stop.lat, stop.lon) }))
-            .sort((a, b) => a.dist - b.dist);
-          let near = allWithDist.filter(x => x.dist <= state.radius);
-          let expandedRadiusNote = "";
-          if (near.length === 0) {
-            const fallbackNear = allWithDist.filter(x => x.dist <= 1500);
-            if (fallbackNear.length > 0) {
-              near = fallbackNear;
-              expandedRadiusNote = `已自動擴展至最近車站（${formatDist(fallbackNear[0].dist)}）`;
-            }
+          const near = [];
+          for (const stop of stops) {
+            const d = mathEngine.haversine(state.lat, state.lon, stop.lat, stop.lon);
+            if (d <= state.radius) near.push({ stop, dist: d });
           }
+          near.sort((a, b) => a.dist - b.dist);
           const picked = near.slice(0, NEARBY_STOP_CAP);
 
           if (picked.length === 0) {
             meta.textContent = `${state.locName} · 0站`;
             box.setAttribute("aria-busy", "false");
             clearEl(box);
-            box.appendChild(makeEl("div", "empty", `1.5km 內暫無九巴站（港島／離島請直接搜尋城巴或嶼巴路線）`));
+            box.appendChild(makeEl("div", "empty", `${state.radius}m 內無九巴站，可放大範圍或直接搜尋九巴 / 城巴 / 嶼巴路線`));
             return;
           }
 
@@ -5848,8 +5380,7 @@
           if (signal.aborted) return;
           state.lastBusResults = results;
           renderStopCards(results);
-          meta.textContent = expandedRadiusNote ? `${state.locName} · 最近站` : state.locName;
-          if (expandedRadiusNote) showToast(expandedRadiusNote);
+          meta.textContent = state.locName;
         } catch (err) {
           if (err && err.name === "AbortError") return;
           const reason = err && err.message ? err.message : "網絡錯誤";
@@ -5863,80 +5394,44 @@
       /* =====================================================================
        * 10. EVENTS & BOOT
        * ===================================================================== */
-      function updateNetworkUI() {
-        const offlinePill = document.getElementById("offline-pill");
-        const dot = document.getElementById("live-dot");
-        if (offlinePill) offlinePill.hidden = state.isOnline;
-        if (dot) {
-          if (!state.isOnline) {
-            dot.className = "live-dot offline";
-          } else if (state.lastHkoSuccessTime) {
-            dot.className = "live-dot pulse";
-          } else {
-            dot.className = "live-dot warn";
-          }
-        }
-      }
-
       async function refreshAll(toast) {
-        if (!state.isOnline) {
-          updateNetworkUI();
-          if (toast) showToast("目前處於離線狀態，已暫停更新");
-          return;
-        }
-        if (state.isRefreshing) return;
-        state.isRefreshing = true;
-        const refreshBtn = document.getElementById("btn-refresh");
-        if (refreshBtn) {
-          refreshBtn.classList.add("spinning");
-          refreshBtn.disabled = true;
-        }
-
         const force = !!toast;
         state.countdown = REFRESH_INTERVAL_SEC;
         state.lastRefreshMs = Date.now();
-        try {
-          let busTask = Promise.resolve();
-          if (state.mode === "route" && state.activeRoute) {
-            // Only refresh the visible direction tab during background/auto refresh to save mobile data
-            const onlyTab = (!force && state.activeDirTab && state.activeDirTab !== "all" && state.routeCache && state.routeCache.route === state.activeRoute)
-              ? state.activeDirTab
-              : null;
-            busTask = lookupDirectRoute(state.activeRoute, { silent: true, onlySectionKey: onlyTab });
-          } else if (state.mode === "p2p" && state.p2pLastData) {
-            busTask = refreshP2pEtasOnly();
-          } else if (state.mode === "place") {
-            // Static route list: skip auto-refresh to save mobile data
-            busTask = Promise.resolve();
-          } else {
-            busTask = fetchNearbyBuses(true);
-          }
-          const [hkoOk] = await Promise.all([fetchHko(force), fetchHkoForecastIfNeeded(force), fetchAqhi(force), busTask]);
-
-          const syncEl = document.getElementById("sync-status");
-          if (hkoOk) {
-            syncEl.textContent = `更新 ${state.lastHkoSuccessTime}`;
-            syncEl.className = "";
-          } else if (state.lastHkoSuccessTime) {
-            syncEl.textContent = `暫未能更新（顯示 ${state.lastHkoSuccessTime}）`;
-            syncEl.className = "stale";
-          } else {
-            syncEl.textContent = "暫未能更新";
-            syncEl.className = "stale";
-          }
-
-          if (toast) showToast(hkoOk ? "資料已更新" : "部分資料暫未能更新");
-        } finally {
-          state.isRefreshing = false;
-          if (refreshBtn) {
-            refreshBtn.classList.remove("spinning");
-            refreshBtn.disabled = false;
-          }
+        let busTask = Promise.resolve();
+        if (state.mode === "route" && state.activeRoute) {
+          busTask = lookupDirectRoute(state.activeRoute, { silent: true });
+        } else if (state.mode === "p2p" && state.p2pLastData) {
+          busTask = refreshP2pEtasOnly();
+        } else if (state.mode === "place") {
+          // Static route list: skip auto-refresh to save mobile data
+          busTask = Promise.resolve();
+        } else {
+          busTask = fetchNearbyBuses(true);
         }
+        const [hkoOk] = await Promise.all([fetchHko(force), fetchHkoForecastIfNeeded(force), fetchAqhi(force), busTask]);
+
+        const syncEl = document.getElementById("sync-status");
+        if (hkoOk) {
+          syncEl.textContent = `更新 ${state.lastHkoSuccessTime}`;
+          syncEl.className = "";
+        } else if (state.lastHkoSuccessTime) {
+          syncEl.textContent = `暫未能更新（顯示 ${state.lastHkoSuccessTime}）`;
+          syncEl.className = "stale";
+        } else {
+          syncEl.textContent = "暫未能更新";
+          syncEl.className = "stale";
+        }
+
+        if (toast) showToast(hkoOk ? "已更新" : "部分數據暫未能更新");
       }
 
       function bind() {
         document.getElementById("btn-refresh").addEventListener("click", () => refreshAll(true));
+        document.getElementById("wx-forecast").addEventListener("click", () => {
+          state.forecastExpanded = !state.forecastExpanded;
+          renderWeatherMetrics();
+        });
         document.getElementById("btn-back").addEventListener("click", exitRouteMode);
 
         document.getElementById("btn-theme").addEventListener("click", () => {
@@ -6125,18 +5620,11 @@
               renderWeatherMetrics();
               savePrefs({ lat: state.lat, lon: state.lon, locName: state.locName, station: state.station });
               fetchAqhi();
-              if (state.mode === "p2p" && state.p2pFrom === "目前位置" && state.p2pTo) {
+              if (state.mode === "route" && state.activeRoute) {
+                lookupDirectRoute(state.activeRoute, { silent: false });
+              } else if (state.mode === "p2p" && state.p2pFrom === "目前位置" && state.p2pTo) {
                 searchPointToPoint("目前位置", state.p2pTo);
               } else {
-                hidePlaceResults();
-                state.mode = "nearby";
-                state.activeRoute = "";
-                state.routeFilter = "";
-                const filterInput = document.getElementById("route-filter");
-                if (filterInput) filterInput.value = "";
-                syncClearSearchBtn();
-                updateBusHeaderControls();
-                renderFavoritesStrip();
                 fetchNearbyBuses(false);
               }
             },
@@ -6144,13 +5632,13 @@
               btn.disabled = false;
               const isLocal = location.protocol === "file:" || location.protocol === "content:";
               if (isLocal) {
-                showToast("本機檔案無法使用定位功能，請以 HTTPS 開啟或直接搜尋路線");
+                showToast("本機檔案無法使用 GPS，請用 HTTPS 開啟或直接搜尋路線");
               } else if (err && err.code === 1) {
-                showToast("定位權限已被拒絕，請檢查瀏覽器或系統位置設定");
+                showToast("定位權限被拒絕（請檢查瀏覽器／系統位置設定）");
               } else if (err && err.code === 2) {
-                showToast("裝置暫時無法取得位置，請確認已開啟 Wi-Fi 及定位服務");
+                showToast("裝置暫時無法取得位置（請確認 Wi-Fi／定位服務已開）");
               } else if (err && err.code === 3) {
-                showToast("定位逾時，請重新嘗試");
+                showToast("定位逾時，請再試一次");
               } else {
                 showToast("定位失敗：" + (err && err.message ? err.message : "未知錯誤"));
               }
@@ -6159,30 +5647,8 @@
           );
         });
 
-        document.addEventListener("keydown", ev => {
-          if (ev.key === "Escape") {
-            const placeBox = document.getElementById("place-results");
-            if (placeBox && !placeBox.hidden) {
-              hidePlaceResults();
-            }
-          }
-        });
-
-        window.addEventListener("online", () => {
-          state.isOnline = true;
-          updateNetworkUI();
-          showToast("網絡已恢復連線，正在更新資料…");
-          refreshAll(false);
-        });
-
-        window.addEventListener("offline", () => {
-          state.isOnline = false;
-          updateNetworkUI();
-          showToast("網絡已中斷，暫停自動更新");
-        });
-
         document.addEventListener("visibilitychange", () => {
-          if (!document.hidden && state.isOnline && Date.now() - state.lastRefreshMs >= REFRESH_INTERVAL_SEC * 1000) {
+          if (!document.hidden && Date.now() - state.lastRefreshMs >= REFRESH_INTERVAL_SEC * 1000) {
             refreshAll(false);
           }
         });
@@ -6196,7 +5662,6 @@
 
       async function boot() {
         applyTheme(state.theme);
-        updateNetworkUI();
         const initLbl = document.getElementById("station-label");
         if (initLbl) initLbl.textContent = state.station;
         updateBusHeaderControls();
