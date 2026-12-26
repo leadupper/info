@@ -2100,8 +2100,8 @@
             <div class="stat-v"><span id="apparent-val">--</span>°C</div>
           </div>
           <div class="stat-item">
-            <div class="stat-k">露點</div>
-            <div class="stat-v"><span id="dew-val">--</span>°C</div>
+            <div class="stat-k">降雨機率 <span id="psr-tag" class="stat-subtag" hidden></span></div>
+            <div class="stat-v" id="psr-val">--</div>
           </div>
           <div class="stat-item">
             <div class="stat-k">空氣質素 <span id="aqhi-tag" class="stat-subtag" hidden>全港</span></div>
@@ -2254,6 +2254,7 @@
       const AQHI_TTL_MS = 30 * 60 * 1000;
       const AQHI_RSS_BLOCK_MS = 6 * 60 * 60 * 1000;
       const FLW_TTL_MS = 60 * 60 * 1000;
+      const FND_TTL_MS = 60 * 60 * 1000;
       const REFRESH_INTERVAL_SEC = 180;
       const NEARBY_STOP_CAP = 4;
       const P2P_AUTO_ETA_STOP_CAP = 6;
@@ -2636,6 +2637,10 @@
         rainPlace: "",
         rainList: [],
         rainIsLocal: false,
+        rainProb: "",
+        rainProbDate: "",
+        rainProbTag: "",
+        lastFndFetchMs: 0,
         flwSummary: "",
         lastFlwFetchMs: 0,
         lastHkoFetchMs: 0,
@@ -2915,10 +2920,38 @@
 
         if (Number.isFinite(t) && Number.isFinite(rh)) {
           document.getElementById("apparent-val").textContent = mathEngine.apparentTemp(t, rh).toFixed(1);
-          document.getElementById("dew-val").textContent = mathEngine.dewPoint(t, rh).toFixed(1);
         } else {
           document.getElementById("apparent-val").textContent = "--";
-          document.getElementById("dew-val").textContent = "--";
+        }
+
+        const psrEl = document.getElementById("psr-val");
+        const psrTag = document.getElementById("psr-tag");
+        if (psrEl) {
+          if (state.rainProb) {
+            const p = state.rainProb;
+            psrEl.textContent = p;
+            psrEl.className = "stat-v " + (
+              p === "高" ? "aqhi-vhigh" :
+              p === "中高" ? "aqhi-high" :
+              p === "中" ? "aqhi-mod" :
+              p === "中低" ? "hum" :
+              p === "低" ? "aqhi-low" : ""
+            );
+            if (psrTag) {
+              if (state.rainProbTag) {
+                psrTag.hidden = false;
+                psrTag.textContent = state.rainProbTag;
+              } else {
+                psrTag.hidden = true;
+              }
+            }
+            psrEl.title = `香港天文台九天預報：${state.rainProbTag || "今日"}顯著降雨概率「${p}」`;
+          } else {
+            psrEl.textContent = "--";
+            psrEl.className = "stat-v";
+            psrEl.removeAttribute("title");
+            if (psrTag) psrTag.hidden = true;
+          }
         }
 
         const uvEl = document.getElementById("uv-val");
@@ -3190,6 +3223,56 @@
         container.appendChild(head);
         container.appendChild(makeEl("div", "", bodyText || "詳情請參閱香港天文台官方公布。"));
         container.hidden = false;
+      }
+
+      async function fetchHkoRainProbIfNeeded(force = false) {
+        if (!force && Date.now() - state.lastFndFetchMs < FND_TTL_MS && state.rainProb) return;
+        const fmtHkDateKey = dt => new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Hong_Kong",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).format(dt).replace(/-/g, "");
+        const todayStr = fmtHkDateKey(new Date());
+        if (!force) {
+          const cached = await idbCache.get("hko_fnd_psr_tc", FND_TTL_MS);
+          if (cached && typeof cached === "object" && cached.psr && cached.todayStr === todayStr) {
+            state.rainProb = cached.psr;
+            state.rainProbDate = cached.date || "";
+            state.rainProbTag = cached.tag || "";
+            state.lastFndFetchMs = Date.now();
+            renderWeatherMetrics();
+            return;
+          }
+        }
+        try {
+          const fnd = await fetchJsonSafe("https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=fnd&lang=tc", 8000);
+          const list = Array.isArray(fnd?.weatherForecast) ? fnd.weatherForecast : [];
+          if (list.length === 0) return;
+          let picked = list.find(d => d && String(d.forecastDate || "") === todayStr);
+          let tag = "今日";
+          if (!picked) {
+            picked = list[0];
+            const dStr = String(picked?.forecastDate || "");
+            if (dStr.length === 8) {
+              const tmrStr = fmtHkDateKey(new Date(Date.now() + 86400000));
+              tag = dStr === tmrStr ? "明日" : `${Number(dStr.slice(4, 6))}/${Number(dStr.slice(6, 8))}`;
+            } else {
+              tag = "";
+            }
+          }
+          const psr = typeof picked?.PSR === "string" ? picked.PSR.trim() : "";
+          if (psr) {
+            state.rainProb = psr;
+            state.rainProbDate = String(picked?.forecastDate || "");
+            state.rainProbTag = tag;
+            state.lastFndFetchMs = Date.now();
+            idbCache.set("hko_fnd_psr_tc", { psr, date: state.rainProbDate, tag, todayStr });
+            renderWeatherMetrics();
+          }
+        } catch {
+          // Non-critical, keep previous value
+        }
       }
 
       async function fetchHkoForecastIfNeeded(force = false) {
@@ -5911,7 +5994,7 @@
           } else {
             busTask = fetchNearbyBuses(true);
           }
-          const [hkoOk] = await Promise.all([fetchHko(force), fetchHkoForecastIfNeeded(force), fetchAqhi(force), busTask]);
+          const [hkoOk] = await Promise.all([fetchHko(force), fetchHkoForecastIfNeeded(force), fetchHkoRainProbIfNeeded(force), fetchAqhi(force), busTask]);
 
           const syncEl = document.getElementById("sync-status");
           if (hkoOk) {
